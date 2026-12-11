@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול סקראץ׳ למבחן</title>
+<meta name="claude:search" content="Interactive Scratch practice quiz in Hebrew for a middle-school midterm: 19 questions on the stage and coordinates, motion, the pen, ask and answer, if and if/else, and/or, repeat loops and variables. Students read colourful Scratch-style code blocks, tap or type an answer, get instant feedback with an explanation, and see a score with topics to review. Includes a commands cheat sheet. Works like a flashcard quiz or practice test.">
+<style>
+/* VOICE everyday learning, friendly and clear for 12 to 14 year olds
+   IDEA the Scratch editor itself: a code area with coloured block stacks
+   PICTURE each question's script drawn large as Scratch-style blocks
+   COLOUR Scratch purple header field, white card, block category colours
+   TYPE system sans with Hebrew (Rubik if present, else Segoe UI, Arial)
+   LAYOUT one column: header, progress, question card with blocks, answers; phone first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121f);--ink:light-dark(#1d1630,#f1edfa);--soft:light-dark(#5d5677,#b9b0d2);--head:light-dark(#855cd6,#4b2e8f);--card:light-dark(#ffffff,#211a31);--line:light-dark(#e2dcf2,#3a3150);--code:light-dark(#f6f4fb,#1a1527);--dot:light-dark(#e4e0ee,#2c2540);--ok:light-dark(#0b8a5c,#4fd6a2);--okbg:light-dark(#e3f7ee,#123a2c);--bad:light-dark(#c4314b,#ff8197);--badbg:light-dark(#fde8ec,#3d1822);--acc:light-dark(#855cd6,#b597ff);
+--mo:#3d79e6;--lo:#8a55d7;--ev:#f2b100;--ct:#f0a12a;--se:#2e8eb8;--pe:#0b9c74;--va:#e66d00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI","Arial Hebrew",Arial,"Noto Sans Hebrew",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{background:var(--head);color:#fff;padding:18px max(5vw,16px) 22px}
+.top{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.05;letter-spacing:-.01em;font-weight:700}
+.sub{max-width:760px;margin:6px auto 0;opacity:.9;font-size:15px}
+.ghost{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.26)}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.bar{display:flex;gap:4px;margin-bottom:16px}
+.bar i{flex:1;height:8px;border-radius:4px;background:var(--dot)}
+.bar i.ok{background:var(--ok)}.bar i.bad{background:var(--bad)}.bar i.now{background:var(--acc)}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:14px;margin-bottom:6px}
+.chip{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);border-radius:999px;padding:2px 10px;font-weight:500}
+h2{font-size:21px;line-height:1.35;margin:4px 0 14px;font-weight:600;text-wrap:balance}
+code{direction:ltr;unicode-bidi:isolate;font-family:inherit;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
+.area{direction:ltr;text-align:left;background:var(--code);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:18px 18px;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow-x:auto}
+.b{display:block;width:max-content;max-width:100%;color:#fff;font-weight:500;font-size:15px;line-height:1.25;padding:9px 13px;border-radius:7px;margin:0 0 3px;white-space:pre-wrap;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.b.ev{background:var(--ev);color:#3a2700;border-radius:18px 18px 7px 7px;padding-top:12px}
+.b.ct{background:var(--ct);color:#3a2700}.b.mo{background:var(--mo)}.b.lo{background:var(--lo)}.b.se{background:var(--se)}.b.pe{background:var(--pe)}.b.va{background:var(--va)}
+.b.gap{background:transparent;color:var(--soft);border:2px dashed var(--soft);box-shadow:none;min-width:200px}
+.c{border-left:16px solid var(--ct);padding:3px 0 3px 8px;margin:-3px 0 3px}
+.foot{width:64px;height:12px;background:var(--ct);border-radius:0 0 7px 7px;margin:-3px 0 3px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:52px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;text-align:start;cursor:pointer;font-size:16px;font-weight:500;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:focus-visible,.go:focus-visible,.ghost:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.ltr{direction:ltr;text-align:left}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.num{display:flex;gap:10px;flex-wrap:wrap}
+.num input{width:9em;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:18px;background:var(--card);direction:ltr;text-align:center}
+.go{min-height:48px;border:0;border-radius:12px;padding:10px 20px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;font-size:16px}
+.go.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.go:disabled{opacity:.45;cursor:default}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;font-size:16px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb b{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.end{text-align:center;padding:10px 0}
+.big{font-size:clamp(64px,16vw,96px);font-weight:700;line-height:1;color:var(--acc);direction:ltr}
+.end ul{list-style:none;padding:0;margin:14px auto;max-width:420px;text-align:start}
+.end li{padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5;padding:0 0 40px}
+#sheet .wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,16px)}
+#sheet h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+td:first-child{direction:ltr;text-align:left;white-space:nowrap;width:1%}
+.tip{margin:0;padding-inline-start:20px}
+.tip li{margin-bottom:6px}
+.small{color:var(--soft);font-size:14px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}h2{font-size:19px}.b{font-size:14px;padding:8px 11px}.area{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>תרגול סקראץ׳ למבחן</h1><button class="ghost" id="sheetBtn" type="button">דף פקודות</button></div>
+  <p class="sub">19 שאלות על כל נושאי המבחן, מהקל לקשה. ענו, וקבלו הסבר מיד.</p>
+</header>
+<main id="app"></main>
+<section id="sheet" hidden>
+  <header><div class="top"><h1>דף פקודות</h1><button class="ghost" id="sheetClose" type="button">חזרה לתרגול</button></div></header>
+  <div class="wrap">
+    <h3>הבמה</h3>
+    <p>רוחב 480, גובה 360. המרכז הוא <code>x: 0 y: 0</code>. x בין <code>-240</code> ל־<code>240</code>, y בין <code>-180</code> ל־<code>180</code>. ימינה x גדל, למעלה y גדל.</p>
+    <p>כיוונים: <code>90</code> ימינה, <code>-90</code> שמאלה, <code>0</code> למעלה, <code>180</code> למטה.</p>
+    <h3>בלוקים</h3>
+    <div class="tbl"><table id="cmds"></table></div>
+    <h3>כללים שכדאי לזכור</h3>
+    <ul class="tip">
+      <li>מצולע: מספר הסיבובים הוא מספר הצלעות, וזווית הסיבוב היא 360 חלקי מספר הצלעות.</li>
+      <li><code>pen down</code> בא לפני שזזים, אחרת לא מצויר כלום.</li>
+      <li><code>&gt;</code> הוא "גדול מ־" בלי שוויון, ולכן <code>12 &gt; 12</code> לא נכון.</li>
+      <li>מונה גדל ב־1 בכל סיבוב. צובר מוסיפים לו ערכים, כמו סכום.</li>
+      <li><code>set</code> של מונה או צובר בא לפני הלולאה, לא בתוכה.</li>
+      <li><code>answer</code> שומר רק את התשובה האחרונה שהוקלדה.</li>
+    </ul>
+  </div>
+</section>
+<script>
+{
+const T={st:'הבמה',mo:'תנועה',pe:'עט',in:'קלט',if:'תנאים',lg:'and / or',lp:'לולאות ומשתנים',wr:'כתיבת תסריט'};
+const Q=[
+{t:'st',k:'c',p:'על הבמה, ערכי x נעים בין:',o:[['-240 עד 240',1],['-180 עד 180',1],['0 עד 480',1],['-100 עד 100',1]],e:'הבמה ברוחב 480 ובגובה 360, והמרכז הוא <code>x: 0 y: 0</code>. לכן x בין <code>-240</code> ל־<code>240</code>, ו־y בין <code>-180</code> ל־<code>180</code>.'},
+{t:'mo',k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked','go to x: 0 y: 0','change x by 50','change y by -30','change x by -20'],o:[['x: 30 y: -30',1],['x: 30 y: 30',1],['x: 50 y: -30',1],['x: 70 y: -30',1]],e:'x: <code>0 + 50 - 20 = 30</code>, ו־y: <code>0 - 30 = -30</code>.'},
+{t:'mo',k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked','go to x: 0 y: 0','point in direction 90','move 100 steps','turn right 90 degrees','move 50 steps'],o:[['x: 100 y: -50',1],['x: 100 y: 50',1],['x: 50 y: -100',1],['x: 150 y: 0',1]],e:'אחרי 100 צעדים ימינה הדמות ב־<code>x: 100 y: 0</code>. סיבוב ימינה ב־90 מעביר את הכיוון מ־90 ל־180, כלומר למטה, ואז היא יורדת 50.'},
+{t:'mo',k:'c',p:'איזה בלוק חסר כדי שהדמות תגיע ל־<code>x: 0 y: 100</code>?',s:['when green flag clicked','go to x: 0 y: 0','____','move 100 steps'],o:[['point in direction 0',1],['point in direction 90',1],['turn right 90 degrees',1],['point in direction 180',1]],e:'כיוון 0 הוא למעלה, אז 100 צעדים מעלים את y ל־100. בלי הבלוק הזה לא יודעים לאן הדמות פונה.'},
+{t:'pe',k:'c',p:'התסריט אמור לצייר ריבוע, אבל לא מצויר כלום. מה התיקון?',s:['when green flag clicked','erase all','go to x: 0 y: 0','point in direction 90','repeat 4','    move 100 steps','    turn right 90 degrees','pen down'],o:[['להעביר את pen down לפני repeat'],['להוסיף pen up בסוף'],['לשנות ל־repeat 5'],['למחוק את erase all']],e:'<code>pen down</code> בא אחרי שהדמות כבר סיימה לזוז. העט צריך לרדת לפני התזוזה.'},
+{t:'pe',k:'c',p:'איזו צורה מצוירת?',s:['pen down','repeat 3','    move 100 steps','    turn right 120 degrees'],o:[['משולש'],['ריבוע'],['משושה'],['קו ישר']],e:'3 צלעות וסיבוב של 120. הכלל: זווית הסיבוב היא 360 חלקי מספר הצלעות. למשושה: <code>repeat 6</code> ו־<code>turn right 60 degrees</code>.'},
+{t:'in',k:'c',p:'המשתמש מקליד <code>blue</code>. מה הדמות אומרת?',s:['when green flag clicked','ask "What is your favorite color?" and wait','say (answer) for 2 seconds'],o:[['blue',1],['What is your favorite color?',1],['answer',1],['שום דבר']],e:'<code>answer</code> שומר את מה שהמשתמש הקליד. אם שואלים שוב, הוא שומר רק את התשובה האחרונה.'},
+{t:'if',k:'c',p:'מקלידים 12. מה הדמות אומרת?',s:['ask "How old are you?" and wait','if (answer) > 12 then','    say "Teen"','else','    say "Kid"'],o:[['Kid',1],['Teen',1]],e:'<code>&gt;</code> הוא "גדול מ־" בלי שוויון. 12 לא גדול מ־12, אז הולכים ל־<code>else</code>.'},
+{t:'if',k:'c',p:'תנאי בתוך תנאי. מקלידים 100. מה הדמות אומרת?',s:['ask "Enter a number" and wait','if (answer) > 0 then','    if (answer) > 100 then','        say "Big"','    else','        say "Small"','else','    say "Not positive"'],o:[['Small',1],['Big',1],['Not positive',1]],e:'100 גדול מ־0, אז נכנסים לתנאי החיצוני. 100 לא גדול מ־100, אז מגיעים ל־<code>else</code> הפנימי.'},
+{t:'lg',k:'c',p:'עבור איזה מספר הדמות תגיד Valid?',s:['ask "Enter a number from 1 to 10" and wait','if <(answer) > 0> and <(answer) < 11> then','    say "Valid"','else','    say "Invalid"'],o:[['10',1],['11',1],['0',1],['-5',1]],e:'עם <code>and</code> שני התנאים חייבים להתקיים. 10 גדול מ־0 וגם קטן מ־11. 0 לא גדול מ־0, ו־11 לא קטן מ־11.'},
+{t:'lg',k:'c',p:'מקלידים <code>y</code>. מה הדמות אומרת?',s:['ask "Continue?" and wait','if <(answer) = "yes"> or <(answer) = "y"> then','    say "Continuing"','else','    say "Bye"'],o:[['Continuing',1],['Bye',1]],e:'עם <code>or</code> מספיק שתנאי אחד נכון, ו־<code>answer = "y"</code> נכון.'},
+{t:'lg',k:'c',p:'איזה תנאי גורם לדמות להגיד In the middle רק כש־x שלה בין <code>-50</code> ל־<code>50</code>?',s:['if <____> then','    say "In the middle"'],o:[['<(x position) > -50> and <(x position) < 50>',1],['<(x position) > -50> or <(x position) < 50>',1],['<(x position) > 50> and <(x position) < -50>',1],['<(x position) < -50> or <(x position) > 50>',1]],e:'x צריך להיות גם גדול מ־<code>-50</code> וגם קטן מ־<code>50</code>, ולכן <code>and</code>. עם <code>or</code> כל נקודה על הבמה הייתה נחשבת באמצע.'},
+{t:'lp',k:'n',p:'מה הערך של score בסוף? הקלידו מספר.',s:['set score to 0','repeat 5','    change score by 2','say (score)'],a:10,e:'מוסיפים 2 חמש פעמים, ולכן score שווה 10.'},
+{t:'lp',k:'n',p:'מה הערך של sum בסוף? הקלידו מספר.',s:['set count to 0','set sum to 0','repeat 4','    change count by 1','    change sum by (count)','say (sum)'],a:10,e:'count עולה 1, 2, 3, 4 (הוא מונה), ו־sum צובר אותם (הוא צובר): <code>1 + 2 + 3 + 4 = 10</code>.'},
+{t:'lp',k:'c',p:'התסריט אמור לספור כמה פעמים ענו yes מתוך 3 שאלות, אבל תמיד אומר 0 או 1. מה התיקון?',s:['repeat 3','    set yesCount to 0','    ask "Do you like pizza?" and wait','    if (answer) = "yes" then','        change yesCount by 1','say (yesCount)'],o:[['להעביר את set yesCount to 0 לפני repeat'],['לשנות ל־change yesCount by 0'],['להכניס את say לתוך הלולאה'],['לשנות ל־repeat 1']],e:'<code>set</code> בתוך הלולאה מאפס את המשתנה בכל סיבוב. מונה מאפסים פעם אחת, לפני הלולאה.'},
+{t:'lp',k:'c',p:'איפה הדמות בסוף?',s:['go to x: -100 y: 0','point in direction 90','set steps to 10','repeat 3','    move (steps) steps','    change steps by 10'],o:[['x: -40 y: 0',1],['x: -70 y: 0',1],['x: -10 y: 0',1],['x: 20 y: 0',1]],e:'הדמות זזה 10, אחר כך 20 ואחר כך 30, כלומר 60 בסך הכל: <code>-100 + 60 = -40</code>. בסוף steps שווה 40.'},
+{t:'wr',k:'w',p:'כתבו על דף תסריט ששואל מספר. אם המספר גדול מ־50, הדמות קופצת ל־<code>x: 200 y: 0</code>, ואחרת ל־<code>x: -200 y: 0</code>.',s:['when green flag clicked','ask "Enter a number" and wait','if (answer) > 50 then','    go to x: 200 y: 0','else','    go to x: -200 y: 0'],e:'העיקר: <code>if ... then ... else</code> עם <code>answer</code> בתוך התנאי.'},
+{t:'wr',k:'w',p:'כתבו על דף תסריט שמצייר ריבוע שאורך כל צלע בו 80, ומתחיל במרכז הבמה. השתמשו ב־<code>repeat</code>.',s:['when green flag clicked','erase all','pen up','go to x: 0 y: 0','point in direction 90','pen down','repeat 4','    move 80 steps','    turn right 90 degrees','pen up'],e:'<code>pen down</code> בא אחרי <code>go to</code>, כדי שלא יצויר קו מהמקום הקודם. 4 צלעות, סיבוב של 90.'},
+{t:'wr',k:'w',p:'אתגר: כתבו על דף תסריט ששואל 3 פעמים מספר (עם <code>repeat</code>), מחבר את כולם במשתנה total ואומר את total. אם total גדול מ־100 הדמות אומרת גם Wow, ואחרת OK.',s:['when green flag clicked','set total to 0','repeat 3','    ask "Enter a number" and wait','    change total by (answer)','say (total) for 2 seconds','if (total) > 100 then','    say "Wow"','else','    say "OK"'],e:'<code>set total to 0</code> לפני הלולאה, <code>change total by (answer)</code> בתוכה, והתנאי אחרי הלולאה.'}
+];
+const CMDS=[['go to x: y:','קופץ מיד לנקודה'],['glide 1 secs to x: y:','גולש לנקודה בזמן שנקבע'],['move 10 steps','זז קדימה, לכיוון שאליו הדמות פונה'],['turn right 15 degrees','מסתובב עם כיוון השעון'],['point in direction 90','פונה לכיוון מסוים'],['change x by 10','מוסיף ל־x (מספר שלילי מוריד)'],['set x to 0','קובע את x לערך מסוים'],['pen down / pen up','מתחיל או מפסיק לצייר בזמן תזוזה'],['erase all','מוחק את כל הציורים'],['set pen color to','צבע הקו'],['set pen size to','עובי הקו'],['ask [ ] and wait','שואל ומחכה שיקלידו תשובה'],['answer','התשובה האחרונה שהוקלדה'],['say [ ] for 2 seconds','מציג טקסט בבועה'],['if < > then','מריץ את מה שבפנים רק אם התנאי נכון'],['if < > then ... else','אם נכון, החלק הראשון. אחרת, החלק השני'],['< > and < >','נכון רק אם שני התנאים נכונים'],['< > or < >','נכון אם לפחות תנאי אחד נכון'],['repeat 10','חוזר על מה שבפנים מספר פעמים'],['set [var] to 0','קובע ערך למשתנה ומוחק את הקודם'],['change [var] by 1','מוסיף למשתנה']];
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const cat=l=>{
+  if(/^_+$/.test(l))return'gap';
+  if(/^when /.test(l))return'ev';
+  if(/^(pen |erase|set pen)/.test(l))return'pe';
+  if(/^(ask|answer)/.test(l))return'se';
+  if(/^say/.test(l))return'lo';
+  if(/^(if|else|repeat)/.test(l))return'ct';
+  if(/^(go to|glide|move|turn|point|change x|change y|set x|set y)/.test(l))return'mo';
+  return'va';
+};
+const tree=lines=>{
+  const root={k:[]},stack=[{lv:-1,n:root}];
+  for(const raw of lines){
+    const lv=(raw.match(/^ */)[0].length)/4,n={t:raw.trim(),k:[]};
+    while(stack[stack.length-1].lv>=lv)stack.pop();
+    stack[stack.length-1].n.k.push(n);stack.push({lv,n});
+  }
+  return root.k;
+};
+const draw=nodes=>nodes.map((n,i)=>{
+  const c=cat(n.t),head=`<span class="b ${c}">${esc(n.t)}</span>`;
+  if(c!=='ct')return head;
+  const nextElse=nodes[i+1]&&nodes[i+1].t==='else';
+  return head+`<div class="c">${draw(n.k)}</div>`+(nextElse?'':'<div class="foot"></div>');
+}).join('');
+const script=s=>s?`<div class="area">${draw(tree(s))}</div>`:'';
+
+let st;
+const fresh=only=>{
+  const list=only||Q.map((_,i)=>i);
+  const order={};
+  list.forEach(i=>{if(Q[i].o){const a=Q[i].o.map((_,j)=>j);for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]];}order[i]=a;}});
+  return{list,pos:0,res:{},pick:{},order,done:false};
+};
+const app=document.getElementById('app');
+
+const render=()=>{
+  if(st.done)return renderEnd();
+  const qi=st.list[st.pos],q=Q[qi],r=st.res[qi],n=st.list.length;
+  const bar=st.list.map((i,j)=>`<i class="${st.res[i]===true?'ok':st.res[i]===false?'bad':j===st.pos?'now':''}"></i>`).join('');
+  let body='';
+  if(q.k==='c'){
+    body='<div class="opts">'+st.order[qi].map(j=>{
+      const [txt,ltr]=q.o[j];
+      let cls='opt'+(ltr?' ltr':'');
+      if(r!==undefined){if(j===0)cls+=' ok';else if(st.pick[qi]===j)cls+=' bad';}
+      return `<button type="button" class="${cls}" data-j="${j}" ${r!==undefined?'disabled':''}>${esc(txt)}</button>`;
+    }).join('')+'</div>';
+  }else if(q.k==='n'){
+    const v=st.pick[qi]??'';
+    body=`<form class="num" id="nf"><input id="ni" inputmode="numeric" autocomplete="off" aria-label="תשובה" value="${esc(v)}" ${r!==undefined?'disabled':''}><button class="go" type="submit" ${r!==undefined?'disabled':''}>בדיקה</button></form>`;
+  }else{
+    body=r===undefined&&!st.pick[qi]?'<button class="go" type="button" id="reveal">הראו תשובה</button>':'';
+  }
+  let fb='';
+  if(q.k==='w'&&(st.pick[qi]||r!==undefined)){
+    fb=`<p class="small">תשובה אפשרית (יש גם דרכים נכונות אחרות):</p>${script(q.s)}<div class="fb ok" style="background:var(--code)">${q.e}</div>`;
+    if(r===undefined)fb+='<div class="row" style="justify-content:flex-start"><button class="go" type="button" data-self="1">צדקתי</button><button class="go alt" type="button" data-self="0">עוד לא</button></div>';
+  }else if(r!==undefined){
+    let lead=r?'נכון!':'לא בדיוק.';
+    if(!r&&q.k==='n')lead+=` התשובה היא ${q.a}.`;
+    fb=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${lead}</b>${q.e}</div>`;
+  }
+  const canNext=r!==undefined;
+  app.innerHTML=`<div class="bar" aria-hidden="true">${bar}</div>
+  <div class="meta"><span>שאלה ${st.pos+1} מתוך ${n}</span><span class="chip">${T[q.t]}</span></div>
+  <h2>${q.p}</h2>${q.k==='w'?'':script(q.s)}${body}${fb}
+  <div class="nav"><button class="go alt" type="button" id="prev" ${st.pos?'':'disabled'}>הקודמת</button><button class="go" type="button" id="next" ${canNext?'':'disabled'}>${st.pos===n-1?'לסיכום':'הבאה'}</button></div>`;
+  save();
+};
+
+const renderEnd=()=>{
+  const n=st.list.length,ok=st.list.filter(i=>st.res[i]===true).length;
+  const wrong=st.list.filter(i=>st.res[i]!==true);
+  const topics={};wrong.forEach(i=>{topics[Q[i].t]=(topics[Q[i].t]||0)+1;});
+  const msg=ok===n?'כל הכבוד, הכל נכון!':ok>=n*0.75?'יפה מאוד! עוד קצת חזרה וזה שם.':'שווה לחזור על הנושאים האלה ולנסות שוב.';
+  app.innerHTML=`<div class="end"><div class="big">${ok}/${n}</div><h2>${msg}</h2>
+  ${wrong.length?`<p class="small">כדאי לחזור על:</p><ul>${Object.keys(topics).map(t=>`<li><span>${T[t]}</span><span>${topics[t]} ${topics[t]===1?'שאלה':'שאלות'}</span></li>`).join('')}</ul>`:''}
+  <div class="row">${wrong.length?'<button class="go" type="button" id="retry">לתרגל רק את מה שטעיתי</button>':''}<button class="go alt" type="button" id="again">מההתחלה</button></div></div>`;
+  save();
+};
+
+const answer=(qi,ok)=>{st.res[qi]=ok;render();};
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const qi=st.list[st.pos];
+  if(b.dataset.j!==undefined){const j=+b.dataset.j;st.pick[qi]=j;answer(qi,j===0);}
+  else if(b.id==='reveal'){st.pick[qi]=true;render();}
+  else if(b.dataset.self!==undefined){answer(qi,b.dataset.self==='1');}
+  else if(b.id==='next'){if(st.pos<st.list.length-1)st.pos++;else st.done=true;render();window.scrollTo(0,0);}
+  else if(b.id==='prev'){st.pos--;render();}
+  else if(b.id==='again'){st=fresh();render();}
+  else if(b.id==='retry'){st=fresh(st.list.filter(i=>st.res[i]!==true));render();}
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const qi=st.list[st.pos],v=document.getElementById('ni').value.trim().replace('−','-');
+  if(v==='')return;
+  st.pick[qi]=v;answer(qi,parseFloat(v)===Q[qi].a);
+});
+
+document.getElementById('cmds').innerHTML=CMDS.map(([a,b])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`).join('');
+const sheet=document.getElementById('sheet');
+document.getElementById('sheetBtn').onclick=()=>{sheet.hidden=false;sheet.scrollTop=0;};
+document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true;};
+
+let save=()=>{};
+const start=data=>{
+  st=data&&data.list?data:fresh();
+  render();
+};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>st);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
