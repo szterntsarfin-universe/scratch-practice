@@ -57,6 +57,8 @@ code{direction:ltr;unicode-bidi:isolate;font-family:inherit;background:var(--cod
 .opt:hover:not(:disabled){border-color:var(--acc)}
 .opt:focus-visible,.go:focus-visible,.ghost:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .opt.ltr{direction:ltr;text-align:left}
+.opts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.opt.pic{padding:8px;display:flex;align-items:center;justify-content:center}
+.pv{width:100%;height:130px;fill:none;overflow:visible}.pv line{stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round}.pv circle{fill:var(--acc)}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
 .opt:disabled{cursor:default}
 .num{display:flex;gap:10px;flex-wrap:wrap}
@@ -141,6 +143,8 @@ const xy=(x,y)=>`x: ${x} y: ${y}`;
 const O=(ltr,c,...d)=>{const out=[c];for(const v of d){if(out.length>=4)break;if(!out.includes(v))out.push(v);}return out.map(v=>ltr?[v,1]:[v]);};
 const C=s=>`<code>${s}</code>`;
 const LT=c=>c==='inf'?'לא נגמרת אף פעם':c===0?'0 פעמים':c===1?'פעם אחת':c+' פעמים';
+const TU=()=>{let x=0,y=0,d=90,pen=true;const g=[],rd=v=>Math.round(v*1000)/1000;const t={g,mv(s){const r=d*Math.PI/180,nx=rd(x+s*Math.sin(r)),ny=rd(y+s*Math.cos(r));if(pen)g.push([x,y,nx,ny]);x=nx;y=ny;},rt(a){d+=a;},lt(a){d-=a;},up(){pen=false;},dn(){pen=true;}};return t;};
+const PIC=(key,f)=>{const t=TU();f(t);return[key,0,t.g];};
 const shapes=[[3,'משולש'],[4,'ריבוע'],[5,'מחומש'],[6,'משושה'],[8,'מתומן']];
 
 const BANK=[
@@ -265,6 +269,12 @@ const BANK=[
 {l:3,t:'if',g:()=>{const v=R(1,10),nm=v<5?(v>2?'Silver':'Bronze'):(v>=9?'Diamond':'Gold');return{k:'c',p:`מקלידים ${v}. מה הדמות אומרת?`,s:['when green flag clicked','ask "Level 1-10?" and wait','set level to (answer)','if (level) < 5 then','    if (level) > 2 then','        say "Silver"','    else','        say "Bronze"','else','    if <(level) = 9> or <(level) = 10> then','        say "Diamond"','    else','        say "Gold"'],o:O(1,nm,'Bronze','Silver','Gold','Diamond'),e:`${v} ${v<5?'קטן מ־5, ולכן עוברים לחלק הראשון. שם בודקים אם הוא גדול מ־2: '+(v>2?'כן, ולכן Silver.':'לא, ולכן Bronze.'):'לא קטן מ־5, ולכן עוברים לחלק של else. שם בודקים אם הוא 9 או 10: '+(v>=9?'כן, ולכן Diamond.':'לא, ולכן Gold.')} בסך הכול: 1 עד 2 Bronze, 3 עד 4 Silver, 5 עד 8 Gold, 9 עד 10 Diamond.`,v:{r:'say',in:[String(v)]}};}},
 {l:3,t:'wr',k:'w',p:'כתבו על דף תסריט ששואל מספרים שוב ושוב עד שמקלידים 0, ובסוף אומר את הסכום של כל המספרים. השתמשו ב־<code>repeat until</code>.',s:['when green flag clicked','set total to 0','ask "Number? (0 to stop)" and wait','repeat until <(answer) = 0>','    change total by (answer)','    ask "Number? (0 to stop)" and wait','say (total)'],e:'שואלים פעם אחת לפני הלולאה, כדי שהתנאי יבדוק את התשובה הראשונה. בתוך הלולאה מוסיפים את התשובה ל־total ושואלים שוב. כשמקלידים 0 התנאי נכון והלולאה עוצרת.',v:{r:'say',in:['5','7','3','0'],want:'15'}},
 {l:3,t:'cb',k:'w',p:'כתבו בלוק משלכם בשם triangle עם ערך size שמצייר משולש. השתמשו בו כדי לצייר שני משולשים: אחד בגודל 50 ואחד בגודל 100.',s:['define triangle (size)','    repeat 3','        move (size) steps','        turn right 120 degrees','when green flag clicked','erase all','pen down','triangle (50)','triangle (100)'],e:'מתחת ל־<code>define</code> כותבים מה הבלוק עושה, ובמקום מספר קבוע משתמשים ב־<code>(size)</code>. משולש צריך 3 צלעות וסיבוב של 120 מעלות. אחר כך משתמשים בבלוק פעמיים עם ערכים שונים.',v:{r:'lines',want:6}},
+/* ---------- ציורים לבחירה ---------- */
+{l:2,t:'pe',g:()=>{const s=R10(40,80),k=P([2,3]);const dr=(kk,dir)=>t=>{for(let i=0;i<kk;i++){t.mv(s);dir>0?t.rt(90):t.lt(90);}};return{k:'c',pic:1,p:'איזה ציור יוצא? הנקודה מסמנת איפה הדמות מתחילה.',s:['go to x: 0 y: 0','point in direction 90','pen down',`repeat ${k}`,`    move ${s} steps`,'    turn right 90 degrees'],o:[PIC('a',dr(k,1)),PIC('b',dr(k===2?3:2,1)),PIC('c',dr(4,1)),PIC('d',dr(k,-1))],e:`הלולאה חוזרת ${k} פעמים, ולכן יש ${k} קווים. הדמות מתחילה ימינה, ואחרי כל קו פונה ימינה ב־90 מעלות, כלומר עם כיוון השעון: קו ימינה, אחריו קו למטה${k===3?' ואחריו קו שמאלה':''}. ריבוע שלם צריך 4 חזרות.`,v:{r:'pic'}};}},
+{l:2,t:'pe',g:()=>{const s=R10(20,40),k=P([3,4]);const st=(kk,a,b)=>t=>{for(let i=0;i<kk;i++){t.mv(s);a>0?t.lt(90):t.rt(90);t.mv(s);if(b)a>0?t.rt(90):t.lt(90);}};return{k:'c',pic:1,p:'איזה ציור יוצא? הנקודה מסמנת איפה הדמות מתחילה.',s:['go to x: 0 y: 0','point in direction 90','pen down',`repeat ${k}`,`    move ${s} steps`,'    turn left 90 degrees',`    move ${s} steps`,'    turn right 90 degrees'],o:[PIC('a',st(k,1,1)),PIC('b',st(k,-1,1)),PIC('c',st(k-1,1,1)),PIC('d',st(k,1,0))],e:`בכל סיבוב הדמות זזה ימינה, פונה שמאלה (ולכן עכשיו היא פונה למעלה), זזה למעלה, ופונה ימינה כדי לחזור לכיוון ההתחלה. כך יוצאות ${k} מדרגות שעולות ימינה.`,v:{r:'pic'}};}},
+{l:3,t:'cb',g:()=>{const a=P([20,30]),d=P([10,20]),k=3;const sq=(t,z,dir)=>{for(let i=0;i<4;i++){t.mv(z);dir>0?t.rt(90):t.lt(90);}};const v1=(dir,grow,shift)=>t=>{let z=a;for(let i=0;i<k;i++){sq(t,z,dir);if(shift){t.up();t.mv(z);t.dn();}if(grow)z+=d;}};return{k:'c',pic:1,p:'איזה ציור יוצא? הנקודה מסמנת איפה הדמות מתחילה.',s:['define square (size)','    repeat 4','        move (size) steps','        turn right 90 degrees','when green flag clicked','go to x: 0 y: 0','point in direction 90','pen down',`set side to ${a}`,`repeat ${k}`,'    square (side)',`    change side by ${d}`],o:[PIC('a',v1(1,1,0)),PIC('b',v1(1,0,1)),PIC('c',v1(-1,1,0)),PIC('d',v1(1,1,1))],e:`כל שימוש ב־${C('square')} מצייר ריבוע שמתחיל בנקודה ההתחלה, ימינה ולמטה, וחוזר אליה. ${C('side')} גדל ב־${d} אחרי כל ריבוע, ולכן יוצאים 3 ריבועים בגדלים ${a}, ${a+d} ו־${a+2*d} עם פינה משותפת.`,v:{r:'pic'}};}},
+{l:3,t:'pe',g:()=>{const s=P([20,30]),gap=P([20,30]),k=3;const sq=(t,dir)=>{for(let i=0;i<4;i++){t.mv(s);dir>0?t.rt(90):t.lt(90);}};const row=(g,lift,dir)=>t=>{for(let i=0;i<k;i++){sq(t,dir);if(lift)t.up();t.mv(s+g);t.dn();}};return{k:'c',pic:1,p:'איזה ציור יוצא? הנקודה מסמנת איפה הדמות מתחילה.',s:['define square','    repeat 4',`        move ${s} steps`,'        turn right 90 degrees','when green flag clicked','go to x: 0 y: 0','point in direction 90','pen down',`repeat ${k}`,'    square','    pen up',`    move ${s+gap} steps`,'    pen down'],o:[PIC('a',row(gap,1,1)),PIC('b',row(0,1,1)),PIC('c',row(gap,0,1)),PIC('d',row(gap,1,-1))],e:`אחרי כל ריבוע הדמות מרימה את העט וזזה ${s+gap} צעדים ימינה, יותר מהצלע (${s}). לכן בין הריבועים יש רווח של ${gap}, ולא מצויר קו ביניהם. הריבועים יורדים למטה, כי הסיבוב הוא ימינה.`,v:{r:'pic'}};}},
+{l:3,t:'pe',g:()=>{const a=R10(10,20),d=P([10,15]),n=P([6,8]);const sp=(start,ch,dir)=>t=>{let z=start;for(let i=0;i<n;i++){t.mv(z);dir>0?t.rt(90):t.lt(90);z+=ch;}};return{k:'c',pic:1,p:'איזה ציור יוצא? הנקודה מסמנת איפה הדמות מתחילה.',s:['go to x: 0 y: 0','point in direction 90','pen down',`set len to ${a}`,`repeat ${n}`,'    move (len) steps','    turn right 90 degrees',`    change len by ${d}`],o:[PIC('a',sp(a,d,1)),PIC('b',sp(a,d,-1)),PIC('c',sp(a,0,1)),PIC('d',sp(a+(n-1)*d,-d,1))],e:`${C('len')} גדל ב־${d} אחרי כל קו, והדמות פונה ימינה, עם כיוון השעון. לכן כל קו ארוך מהקודם, ויוצאת ספירלה שמתחילה בנקודה ומתרחבת עם כיוון השעון.`,v:{r:'pic'}};}},
 ];
 
 const N=10;
@@ -288,6 +298,8 @@ const cat=l=>{
   if(/^(go to|glide|move|turn|point|change x|change y|set x|set y)/.test(l))return'mo';
   return'va';
 };
+const picBox=os=>{let x0=0,y0=0,x1=0,y1=0;os.forEach(o=>o[2].forEach(([a,b,c,d])=>{x0=Math.min(x0,a,c);x1=Math.max(x1,a,c);y0=Math.min(y0,b,d);y1=Math.max(y1,b,d);}));const p=Math.max(x1-x0,y1-y0)*0.08+4;return{x0:x0-p,y0:y0-p,w:x1-x0+2*p,h:y1-y0+2*p};};
+const picSvg=(g,b)=>`<svg class="pv" viewBox="${b.x0} ${-(b.y0+b.h)} ${b.w} ${b.h}" aria-hidden="true">${g.map(([a,c,d,e])=>`<line x1="${a}" y1="${-c}" x2="${d}" y2="${-e}"/>`).join('')}<circle cx="0" cy="0" r="${Math.max(b.w,b.h)*0.035}"/></svg>`;
 const tree=lines=>{
   const root={k:[]},stack=[{lv:-1,n:root}];
   for(const raw of lines){
@@ -341,11 +353,12 @@ const render=()=>{
   const bar=st.qs.map((_,j)=>`<i class="${st.res[j]===true?'ok':st.res[j]===false?'bad':j===st.pos?'now':''}"></i>`).join('');
   let body='';
   if(q.k==='c'){
-    body='<div class="opts">'+st.order[i].map(j=>{
+    const bx=q.pic?picBox(q.o):null;
+    body='<div class="opts'+(q.pic?' pics':'')+'">'+st.order[i].map((j,pos)=>{
       const [txt,ltr]=q.o[j];
-      let cls='opt'+(ltr?' ltr':'');
+      let cls='opt'+(ltr?' ltr':'')+(q.pic?' pic':'');
       if(r!==undefined){if(j===0)cls+=' ok';else if(st.pick[i]===j)cls+=' bad';}
-      return `<button type="button" class="${cls}" data-j="${j}" ${r!==undefined?'disabled':''}>${esc(txt)}</button>`;
+      return `<button type="button" class="${cls}" data-j="${j}" ${r!==undefined?'disabled':''}${q.pic?` aria-label="ציור ${pos+1}"`:''}>${q.pic?picSvg(q.o[j][2],bx):esc(txt)}</button>`;
     }).join('')+'</div>';
   }else if(q.k==='n'){
     const v=st.pick[i]??'';
