@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>תרגול סקראץ׳ למבחן</title>
-<meta name="claude:search" content="Interactive Scratch practice quiz in Hebrew for a middle-school midterm: 19 questions on the stage and coordinates, motion, the pen, ask and answer, if and if/else, and/or, repeat loops and variables. Students read colourful Scratch-style code blocks, tap or type an answer, get instant feedback with an explanation, and see a score with topics to review. Includes a commands cheat sheet. Works like a flashcard quiz or practice test.">
+<meta name="claude:search" content="Interactive Scratch practice quiz in Hebrew for a middle-school midterm: a bank of about 75 questions in three levels (easy, medium, hard) on the stage and coordinates, motion, the pen, ask and answer, if and if/else, and/or, repeat loops and variables. Each round picks 10 random questions, some with changing numbers, with instant explanations, stars and a commands sheet.">
 <style>
 /* VOICE everyday learning, friendly and clear for 12 to 14 year olds
    IDEA the Scratch editor itself: a code area with coloured block stacks
@@ -83,6 +83,17 @@ td:first-child{direction:ltr;text-align:left;white-space:nowrap;width:1%}
 .tip{margin:0;padding-inline-start:20px}
 .tip li{margin-bottom:6px}
 .small{color:var(--soft);font-size:14px}
+.lvls{display:grid;gap:12px;margin-top:14px}
+.lv{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;cursor:pointer;font-size:16px;min-height:72px;border-inline-start-width:8px}
+.lv:hover{border-color:var(--acc)}
+.lv:focus-visible,.link:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lvn{font-size:21px;font-weight:700}
+.lv1{border-inline-start-color:#2fa56b}.lv2{border-inline-start-color:#f0a12a}.lv3{border-inline-start-color:#d9485f}
+.chip.lvc{color:#fff}.chip.lvc.lv1{background:#2b8f5d}.chip.lvc.lv2{background:#b56d00}.chip.lvc.lv3{background:#c23a50}
+.end .chip.lvc{display:inline-block;margin-bottom:8px}
+.links{display:flex;justify-content:center;gap:18px;margin-top:22px}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px;min-height:44px;padding:0 6px}
+.link:hover{color:var(--acc)}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}h2{font-size:19px}.b{font-size:14px;padding:8px 11px}.area{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -90,7 +101,7 @@ td:first-child{direction:ltr;text-align:left;white-space:nowrap;width:1%}
 <body>
 <header>
   <div class="top"><h1>תרגול סקראץ׳ למבחן</h1><button class="ghost" id="sheetBtn" type="button">דף פקודות</button></div>
-  <p class="sub">19 שאלות על כל נושאי המבחן, מהקל לקשה. ענו, וקבלו הסבר מיד.</p>
+  <p class="sub" id="subline"></p>
 </header>
 <main id="app"></main>
 <section id="sheet" hidden>
@@ -115,33 +126,110 @@ td:first-child{direction:ltr;text-align:left;white-space:nowrap;width:1%}
 <script>
 {
 const T={st:'הבמה',mo:'תנועה',pe:'עט',in:'קלט',if:'תנאים',lg:'and / or',lp:'לולאות ומשתנים',wr:'כתיבת תסריט'};
-const Q=[
-{t:'st',k:'c',p:'על הבמה, ערכי x נעים בין:',o:[['-240 עד 240',1],['-180 עד 180',1],['0 עד 480',1],['-100 עד 100',1]],e:'הבמה ברוחב 480 ובגובה 360, והמרכז הוא <code>x: 0 y: 0</code>. לכן x בין <code>-240</code> ל־<code>240</code>, ו־y בין <code>-180</code> ל־<code>180</code>.'},
-{t:'mo',k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked','go to x: 0 y: 0','change x by 50','change y by -30','change x by -20'],o:[['x: 30 y: -30',1],['x: 30 y: 30',1],['x: 50 y: -30',1],['x: 70 y: -30',1]],e:'x: <code>0 + 50 - 20 = 30</code>, ו־y: <code>0 - 30 = -30</code>.'},
-{t:'mo',k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked','go to x: 0 y: 0','point in direction 90','move 100 steps','turn right 90 degrees','move 50 steps'],o:[['x: 100 y: -50',1],['x: 100 y: 50',1],['x: 50 y: -100',1],['x: 150 y: 0',1]],e:'אחרי 100 צעדים ימינה הדמות ב־<code>x: 100 y: 0</code>. סיבוב ימינה ב־90 מעביר את הכיוון מ־90 ל־180, כלומר למטה, ואז היא יורדת 50.'},
-{t:'mo',k:'c',p:'איזה בלוק חסר כדי שהדמות תגיע ל־<code>x: 0 y: 100</code>?',s:['when green flag clicked','go to x: 0 y: 0','____','move 100 steps'],o:[['point in direction 0',1],['point in direction 90',1],['turn right 90 degrees',1],['point in direction 180',1]],e:'כיוון 0 הוא למעלה, אז 100 צעדים מעלים את y ל־100. בלי הבלוק הזה לא יודעים לאן הדמות פונה.'},
-{t:'pe',k:'c',p:'התסריט אמור לצייר ריבוע, אבל לא מצויר כלום. מה התיקון?',s:['when green flag clicked','erase all','go to x: 0 y: 0','point in direction 90','repeat 4','    move 100 steps','    turn right 90 degrees','pen down'],o:[['להעביר את pen down לפני repeat'],['להוסיף pen up בסוף'],['לשנות ל־repeat 5'],['למחוק את erase all']],e:'<code>pen down</code> בא אחרי שהדמות כבר סיימה לזוז. העט צריך לרדת לפני התזוזה.'},
-{t:'pe',k:'c',p:'איזו צורה מצוירת?',s:['pen down','repeat 3','    move 100 steps','    turn right 120 degrees'],o:[['משולש'],['ריבוע'],['משושה'],['קו ישר']],e:'3 צלעות וסיבוב של 120. הכלל: זווית הסיבוב היא 360 חלקי מספר הצלעות. למשושה: <code>repeat 6</code> ו־<code>turn right 60 degrees</code>.'},
-{t:'in',k:'c',p:'המשתמש מקליד <code>blue</code>. מה הדמות אומרת?',s:['when green flag clicked','ask "What is your favorite color?" and wait','say (answer) for 2 seconds'],o:[['blue',1],['What is your favorite color?',1],['answer',1],['שום דבר']],e:'<code>answer</code> שומר את מה שהמשתמש הקליד. אם שואלים שוב, הוא שומר רק את התשובה האחרונה.'},
-{t:'if',k:'c',p:'מקלידים 12. מה הדמות אומרת?',s:['ask "How old are you?" and wait','if (answer) > 12 then','    say "Teen"','else','    say "Kid"'],o:[['Kid',1],['Teen',1]],e:'<code>&gt;</code> הוא "גדול מ־" בלי שוויון. 12 לא גדול מ־12, אז הולכים ל־<code>else</code>.'},
-{t:'if',k:'c',p:'תנאי בתוך תנאי. מקלידים 100. מה הדמות אומרת?',s:['ask "Enter a number" and wait','if (answer) > 0 then','    if (answer) > 100 then','        say "Big"','    else','        say "Small"','else','    say "Not positive"'],o:[['Small',1],['Big',1],['Not positive',1]],e:'100 גדול מ־0, אז נכנסים לתנאי החיצוני. 100 לא גדול מ־100, אז מגיעים ל־<code>else</code> הפנימי.'},
-{t:'lg',k:'c',p:'עבור איזה מספר הדמות תגיד Valid?',s:['ask "Enter a number from 1 to 10" and wait','if <(answer) > 0> and <(answer) < 11> then','    say "Valid"','else','    say "Invalid"'],o:[['10',1],['11',1],['0',1],['-5',1]],e:'עם <code>and</code> שני התנאים חייבים להתקיים. 10 גדול מ־0 וגם קטן מ־11. 0 לא גדול מ־0, ו־11 לא קטן מ־11.'},
-{t:'lg',k:'c',p:'מקלידים <code>y</code>. מה הדמות אומרת?',s:['ask "Continue?" and wait','if <(answer) = "yes"> or <(answer) = "y"> then','    say "Continuing"','else','    say "Bye"'],o:[['Continuing',1],['Bye',1]],e:'עם <code>or</code> מספיק שתנאי אחד נכון, ו־<code>answer = "y"</code> נכון.'},
-{t:'lg',k:'c',p:'איזה תנאי גורם לדמות להגיד In the middle רק כש־x שלה בין <code>-50</code> ל־<code>50</code>?',s:['if <____> then','    say "In the middle"'],o:[['<(x position) > -50> and <(x position) < 50>',1],['<(x position) > -50> or <(x position) < 50>',1],['<(x position) > 50> and <(x position) < -50>',1],['<(x position) < -50> or <(x position) > 50>',1]],e:'x צריך להיות גם גדול מ־<code>-50</code> וגם קטן מ־<code>50</code>, ולכן <code>and</code>. עם <code>or</code> כל נקודה על הבמה הייתה נחשבת באמצע.'},
-{t:'lp',k:'n',p:'מה הערך של score בסוף? הקלידו מספר.',s:['set score to 0','repeat 5','    change score by 2','say (score)'],a:10,e:'מוסיפים 2 חמש פעמים, ולכן score שווה 10.'},
-{t:'lp',k:'n',p:'מה הערך של sum בסוף? הקלידו מספר.',s:['set count to 0','set sum to 0','repeat 4','    change count by 1','    change sum by (count)','say (sum)'],a:10,e:'count עולה 1, 2, 3, 4 (הוא מונה), ו־sum צובר אותם (הוא צובר): <code>1 + 2 + 3 + 4 = 10</code>.'},
-{t:'lp',k:'c',p:'התסריט אמור לספור כמה פעמים ענו yes מתוך 3 שאלות, אבל תמיד אומר 0 או 1. מה התיקון?',s:['repeat 3','    set yesCount to 0','    ask "Do you like pizza?" and wait','    if (answer) = "yes" then','        change yesCount by 1','say (yesCount)'],o:[['להעביר את set yesCount to 0 לפני repeat'],['לשנות ל־change yesCount by 0'],['להכניס את say לתוך הלולאה'],['לשנות ל־repeat 1']],e:'<code>set</code> בתוך הלולאה מאפס את המשתנה בכל סיבוב. מונה מאפסים פעם אחת, לפני הלולאה.'},
-{t:'lp',k:'c',p:'איפה הדמות בסוף?',s:['go to x: -100 y: 0','point in direction 90','set steps to 10','repeat 3','    move (steps) steps','    change steps by 10'],o:[['x: -40 y: 0',1],['x: -70 y: 0',1],['x: -10 y: 0',1],['x: 20 y: 0',1]],e:'הדמות זזה 10, אחר כך 20 ואחר כך 30, כלומר 60 בסך הכל: <code>-100 + 60 = -40</code>. בסוף steps שווה 40.'},
-{t:'wr',k:'w',p:'כתבו על דף תסריט ששואל מספר. אם המספר גדול מ־50, הדמות קופצת ל־<code>x: 200 y: 0</code>, ואחרת ל־<code>x: -200 y: 0</code>.',s:['when green flag clicked','ask "Enter a number" and wait','if (answer) > 50 then','    go to x: 200 y: 0','else','    go to x: -200 y: 0'],e:'העיקר: <code>if ... then ... else</code> עם <code>answer</code> בתוך התנאי.'},
-{t:'wr',k:'w',p:'כתבו על דף תסריט שמצייר ריבוע שאורך כל צלע בו 80, ומתחיל במרכז הבמה. השתמשו ב־<code>repeat</code>.',s:['when green flag clicked','erase all','pen up','go to x: 0 y: 0','point in direction 90','pen down','repeat 4','    move 80 steps','    turn right 90 degrees','pen up'],e:'<code>pen down</code> בא אחרי <code>go to</code>, כדי שלא יצויר קו מהמקום הקודם. 4 צלעות, סיבוב של 90.'},
-{t:'wr',k:'w',p:'אתגר: כתבו על דף תסריט ששואל 3 פעמים מספר (עם <code>repeat</code>), מחבר את כולם במשתנה total ואומר את total. אם total גדול מ־100 הדמות אומרת גם Wow, ואחרת OK.',s:['when green flag clicked','set total to 0','repeat 3','    ask "Enter a number" and wait','    change total by (answer)','say (total) for 2 seconds','if (total) > 100 then','    say "Wow"','else','    say "OK"'],e:'<code>set total to 0</code> לפני הלולאה, <code>change total by (answer)</code> בתוכה, והתנאי אחרי הלולאה.'}
+const TORDER=['st','mo','pe','in','if','lg','lp','wr'];
+const LV={1:'קל',2:'בינוני',3:'קשה'};
+const LVD={1:'הבמה, הבלוקים הבסיסיים ומה כל אחד עושה',2:'תסריטים קצרים: לאן הדמות מגיעה ומה היא אומרת',3:'תנאים בתוך תנאים, מונים, צוברים וכתיבת תסריטים'};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const R10=(a,b)=>R(Math.ceil(a/10),Math.floor(b/10))*10;
+const SG=()=>Math.random()<.5?-1:1;
+const xy=(x,y)=>`x: ${x} y: ${y}`;
+const O=(ltr,c,...d)=>{const out=[c];for(const v of d){if(out.length>=4)break;if(!out.includes(v))out.push(v);}return out.map(v=>ltr?[v,1]:[v]);};
+const C=s=>`<code>${s}</code>`;
+const shapes=[[3,'משולש'],[4,'ריבוע'],[5,'מחומש'],[6,'משושה'],[8,'מתומן']];
+
+const BANK=[
+/* ---------- קל ---------- */
+{l:1,t:'st',k:'c',p:'על הבמה, ערכי x נעים בין:',o:[['-240 עד 240',1],['-180 עד 180',1],['0 עד 480',1],['-100 עד 100',1]],e:'הבמה ברוחב 480 ובגובה 360, והמרכז הוא <code>x: 0 y: 0</code>. לכן x בין <code>-240</code> ל־<code>240</code>, ו־y בין <code>-180</code> ל־<code>180</code>.'},
+{l:1,t:'st',k:'c',p:'על הבמה, ערכי y נעים בין:',o:[['-180 עד 180',1],['-240 עד 240',1],['0 עד 360',1],['-100 עד 100',1]],e:'הבמה בגובה 360, והמרכז הוא <code>y: 0</code>. לכן y בין <code>-180</code> (למטה) ל־<code>180</code> (למעלה).'},
+{l:1,t:'st',k:'c',p:'מה הנקודה שבמרכז הבמה?',o:[['x: 0 y: 0',1],['x: 240 y: 180',1],['x: 240 y: 0',1],['x: 100 y: 100',1]],e:'המרכז הוא <code>x: 0 y: 0</code>. משם x גדל ימינה ו־y גדל למעלה.'},
+{l:1,t:'st',g:()=>{const d=P([[0,'למעלה'],[90,'ימינה'],[180,'למטה'],[-90,'שמאלה']]);return{k:'c',p:`לאן פונה הדמות אחרי ${C('point in direction '+d[0])}?`,o:O(0,d[1],'למעלה','ימינה','למטה','שמאלה'),e:'בסקראץ׳: <code>0</code> למעלה, <code>90</code> ימינה, <code>180</code> למטה, <code>-90</code> שמאלה.',v:{s:['point in direction '+d[0]],r:'dirname'}};}},
+{l:1,t:'st',g:()=>{const x=SG()*R10(40,220),y=SG()*R10(40,160);const a=(y>0?'למעלה':'למטה')+' '+(x>0?'מימין':'משמאל');return{k:'c',p:`באיזה חלק של הבמה נמצאת הנקודה ${C(xy(x,y))}?`,o:O(0,a,'למעלה מימין','למעלה משמאל','למטה מימין','למטה משמאל'),e:`x ${x>0?'חיובי, ולכן הנקודה מימין למרכז':'שלילי, ולכן הנקודה משמאל למרכז'}. y ${y>0?'חיובי, ולכן היא למעלה':'שלילי, ולכן היא למטה'}.`,v:{qd:[x,y]}};}},
+{l:1,t:'st',k:'c',p:'דמות זזה ימינה על הבמה. מה קורה ל־x שלה?',o:[['x גדל'],['x קטן'],['y גדל'],['y קטן']],e:'ימינה x גדל, שמאלה x קטן. למעלה y גדל, למטה y קטן.'},
+{l:1,t:'mo',g:()=>{let a,b;do{a=SG()*R10(20,120);b=SG()*R10(20,120);}while(Math.abs(a)===Math.abs(b));return{k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked','go to x: 0 y: 0',`change x by ${a}`,`change y by ${b}`],o:O(1,xy(a,b),xy(b,a),xy(a,-b),xy(-a,b)),e:`${C('change x')} משנה רק את x, ו־${C('change y')} משנה רק את y. מתחילים ב־0, ולכן x הוא ${C(a)} ו־y הוא ${C(b)}.`,v:{r:'pos'}};}},
+{l:1,t:'mo',k:'c',p:'מה ההבדל בין <code>go to x: y:</code> לבין <code>glide 1 secs to x: y:</code>?',o:[['go to קופץ מיד, ו־glide מחליק לשם לאט'],['glide קופץ מיד, ו־go to מחליק לשם לאט'],['אין שום הבדל'],['glide עובד רק כשהעט למטה']],e:'שניהם מגיעים לאותה נקודה. <code>go to</code> קופץ אליה מיד, ו־<code>glide</code> מחליק אליה במשך הזמן שכתוב בו.'},
+{l:1,t:'mo',g:()=>{let a,b,c;do{a=R10(-150,150);b=R10(-120,120);c=R10(-200,200);}while(a===0||c===0||c===a||c===b);return{k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked',`go to x: ${a} y: ${b}`,`set x to ${c}`],o:O(1,xy(c,b),xy(a+c,b),xy(a,c),xy(c,c)),e:`${C('set x to '+c)} קובע ש־x שווה ${C(c)}, בלי קשר למה שהיה קודם. y לא משתנה ונשאר ${C(b)}.`,v:{r:'pos'}};}},
+{l:1,t:'pe',k:'c',p:'מה עושה הבלוק <code>erase all</code>?',o:[['מוחק את כל מה שצויר על הבמה'],['מסתיר את הדמות'],['מחזיר את הדמות למרכז'],['מרים את העט']],e:'<code>erase all</code> מנקה את הציורים. הוא לא מזיז את הדמות ולא משנה אם העט למטה או למעלה.'},
+{l:1,t:'pe',k:'c',p:'איזה בלוק צריך כדי שהדמות תצייר קו כשהיא זזה?',o:[['pen down',1],['pen up',1],['erase all',1],['set pen size to 5',1]],e:'<code>pen down</code> מוריד את העט, ומאז כל תזוזה מציירת קו. <code>pen up</code> מפסיק לצייר.'},
+{l:1,t:'pe',k:'c',p:'איזו צורה מצוירת?',s:['pen down','repeat 4','    move 100 steps','    turn right 90 degrees'],o:[['ריבוע'],['משולש'],['קו ישר'],['משושה']],e:'4 צלעות שוות, וסיבוב של 90 אחרי כל אחת: ריבוע. הכלל: זווית הסיבוב היא 360 חלקי מספר הצלעות, <code>360 / 4 = 90</code>.',v:{r:'closed',sides:4}},
+{l:1,t:'in',k:'c',p:'המשתמש מקליד <code>blue</code>. מה הדמות אומרת?',s:['when green flag clicked','ask "What is your favorite color?" and wait','say (answer) for 2 seconds'],o:[['blue',1],['What is your favorite color?',1],['answer',1],['שום דבר']],e:'<code>answer</code> שומר את מה שהמשתמש הקליד, ו־<code>say (answer)</code> מציג אותו.',v:{in:['blue'],r:'say'}},
+{l:1,t:'in',k:'c',p:'באיזה בלוק נשמר מה שהמשתמש הקליד?',o:[['answer',1],['ask',1],['say',1],['x position',1]],e:'<code>ask</code> שואל, ומה שמקלידים נשמר ב־<code>answer</code>. אפשר לשים את <code>answer</code> בתוך <code>say</code>, בתוך תנאי או בתוך משתנה.'},
+{l:1,t:'in',k:'c',p:'מה קורה כשהתסריט מגיע ל־<code>ask "What is your name?" and wait</code>?',o:[['התסריט מחכה עד שמקלידים תשובה ולוחצים Enter'],['התסריט מחכה 2 שניות וממשיך'],['הדמות אומרת את השם של המשתמש'],['התסריט נעצר ולא ממשיך יותר']],e:'<code>and wait</code> אומר שהתסריט לא ממשיך לבלוק הבא עד שהמשתמש עונה.'},
+{l:1,t:'if',g:()=>{const n=R(3,9)*10,inp=P([n-R(5,25),n+R(5,25)]),big=inp>n;return{k:'c',p:`מקלידים ${C(inp)}. מה הדמות אומרת?`,s:['ask "Enter a number" and wait',`if (answer) > ${n} then`,'    say "Big"','else','    say "Small"'],o:O(1,big?'Big':'Small',big?'Small':'Big'),e:`${C(inp+' &gt; '+n)} ${big?'נכון, ולכן מתבצע החלק הראשון.':'לא נכון, ולכן הולכים ל־<code>else</code>.'}`,v:{in:[String(inp)],r:'say'}};}},
+{l:1,t:'if',k:'c',p:'מתי מתבצעים הבלוקים שבתוך <code>if &lt; &gt; then</code>?',o:[['רק כשהתנאי נכון'],['רק כשהתנאי לא נכון'],['תמיד'],['אף פעם']],e:'<code>if</code> בודק את התנאי. אם הוא נכון, הבלוקים שבפנים רצים. אם לא, מדלגים עליהם (ואם יש <code>else</code>, רץ החלק שלו).'},
+{l:1,t:'lg',k:'c',p:'מתי תנאי עם <code>and</code> נכון?',o:[['רק כששני התנאים נכונים'],['כשלפחות אחד מהתנאים נכון'],['כששני התנאים לא נכונים'],['תמיד']],e:'<code>and</code> פירושו "וגם": שני התנאים חייבים להתקיים. ב־<code>or</code> ("או") מספיק אחד.'},
+{l:1,t:'lg',k:'c',p:'מתי תנאי עם <code>or</code> נכון?',o:[['כשלפחות אחד מהתנאים נכון'],['רק כששני התנאים נכונים'],['רק כששני התנאים לא נכונים'],['אף פעם']],e:'<code>or</code> פירושו "או": מספיק שתנאי אחד נכון. גם כששניהם נכונים, התנאי נכון.'},
+{l:1,t:'lg',k:'c',p:'מקלידים <code>y</code>. מה הדמות אומרת?',s:['ask "Continue?" and wait','if <(answer) = "yes"> or <(answer) = "y"> then','    say "Continuing"','else','    say "Bye"'],o:[['Continuing',1],['Bye',1]],e:'עם <code>or</code> מספיק שתנאי אחד נכון, ו־<code>answer = "y"</code> נכון.',v:{in:['y'],r:'say'}},
+{l:1,t:'lp',g:()=>{const n=R(3,6),d=R(2,5);return{k:'n',p:'מה הערך של score בסוף? הקלידו מספר.',s:['set score to 0',`repeat ${n}`,`    change score by ${d}`,'say (score)'],a:n*d,e:`מוסיפים ${d} בכל סיבוב, ${n} פעמים: ${C(`${n} × ${d} = ${n*d}`)}.`,v:{r:'var:score'}};}},
+{l:1,t:'lp',g:()=>{const n=R(2,5),m=R(2,6)*10;return{k:'c',p:'איפה הדמות בסוף?',s:['go to x: 0 y: 0','point in direction 90',`repeat ${n}`,`    move ${m} steps`],o:O(1,xy(n*m,0),xy(m,0),xy(n+m,0),xy(0,n*m)),e:`הדמות זזה ${m} צעדים ימינה, ${n} פעמים: ${C(`${n} × ${m} = ${n*m}`)}.`,v:{r:'pos'}};}},
+{l:1,t:'lp',k:'c',p:'מה עושה הבלוק <code>set score to 5</code>?',o:[['קובע ש־score שווה 5, והערך הקודם נמחק'],['מוסיף 5 ל־score'],['מוריד 5 מ־score'],['אומר 5 על הבמה']],e:'<code>set</code> קובע ערך חדש. <code>change score by 5</code> הוא זה שמוסיף 5 למה שכבר יש.'},
+{l:1,t:'wr',k:'w',p:'כתבו על דף תסריט: כשלוחצים על הדגל הירוק, הדמות קופצת למרכז הבמה ואומרת Hello למשך 2 שניות.',s:['when green flag clicked','go to x: 0 y: 0','say "Hello" for 2 seconds'],e:'מתחילים ב־<code>when green flag clicked</code>. מרכז הבמה הוא <code>x: 0 y: 0</code>.'},
+
+/* ---------- בינוני ---------- */
+{l:2,t:'st',k:'c',p:'איזו נקודה לא נמצאת על הבמה?',o:[['x: 300 y: 0',1],['x: 0 y: 170',1],['x: -230 y: -170',1],['x: 100 y: -100',1]],e:'x יכול להיות לכל היותר <code>240</code>, ולכן <code>x: 300</code> מחוץ לבמה. y מגיע עד <code>180</code>, אז <code>y: 170</code> עוד בפנים.',v:{off:1}},
+{l:2,t:'st',k:'n',p:'כמה צעדים צריך כדי ללכת מהקצה השמאלי של הבמה (<code>x: -240</code>) לקצה הימני (<code>x: 240</code>)? הקלידו מספר.',a:480,e:'מ־<code>-240</code> עד <code>0</code> יש 240, ומ־<code>0</code> עד <code>240</code> עוד 240. ביחד 480, כמו רוחב הבמה.',v:{s:['go to x: -240 y: 0','point in direction 90','move 480 steps'],r:'pos',want:'x: 240 y: 0'}},
+{l:2,t:'mo',g:()=>{const a=R(3,12)*10;let b;do{b=R(3,10)*10;}while(b===a);return{k:'c',p:'איפה הדמות בסוף?',s:['when green flag clicked','go to x: 0 y: 0','point in direction 90',`move ${a} steps`,'turn right 90 degrees',`move ${b} steps`],o:O(1,xy(a,-b),xy(a,b),xy(b,-a),xy(a+b,0)),e:`אחרי ${a} צעדים ימינה הדמות ב־${C(xy(a,0))}. סיבוב ימינה ב־90 מעביר את הכיוון מ־90 ל־180, כלומר למטה, ואז היא יורדת ${b}.`,v:{r:'pos'}};}},
+{l:2,t:'mo',k:'c',p:'איזה בלוק חסר כדי שהדמות תגיע ל־<code>x: 0 y: 100</code>?',s:['when green flag clicked','go to x: 0 y: 0','____','move 100 steps'],o:[['point in direction 0',1],['point in direction 90',1],['turn right 90 degrees',1],['point in direction 180',1]],e:'כיוון 0 הוא למעלה, אז 100 צעדים מעלים את y ל־100. בלי הבלוק הזה לא יודעים לאן הדמות פונה.',v:{fill:1,r:'pos',want:'x: 0 y: 100'}},
+{l:2,t:'mo',g:()=>{const d=P([0,180,-90]),x=R10(-100,100),y=R10(-80,80),n=R(3,9)*10;const[dx,dy]=d===0?[0,n]:d===180?[0,-n]:[-n,0];const nm={0:'למעלה',180:'למטה','-90':'שמאלה'}[d];return{k:'c',p:'איפה הדמות בסוף?',s:[`go to x: ${x} y: ${y}`,`point in direction ${d}`,`move ${n} steps`],o:O(1,xy(x+dx,y+dy),xy(x-dx,y-dy),xy(x+dy,y+dx),xy(x-dy,y-dx)),e:`כיוון ${C(d)} הוא ${nm}, ולכן ${dx?'x':'y'} ${dx+dy>0?'גדל':'קטן'} ב־${n}: ${C(`${dx?x:y} ${dx+dy>0?'+':'-'} ${n} = ${dx?x+dx:y+dy}`)}.`,v:{r:'pos'}};}},
+{l:2,t:'mo',k:'c',p:'לאן פונה הדמות בסוף?',s:['point in direction 90','turn left 90 degrees'],o:[['למעלה (0)'],['למטה (180)'],['שמאלה (\u2066-90\u2069)'],['ימינה (90)']],e:'הדמות פונה ימינה (90). סיבוב שמאלה ב־90, נגד כיוון השעון, מביא אותה לכיוון 0, כלומר למעלה.',v:{r:'dir',want:0}},
+{l:2,t:'pe',k:'c',p:'התסריט אמור לצייר ריבוע, אבל לא מצויר כלום. מה התיקון?',s:['when green flag clicked','erase all','go to x: 0 y: 0','point in direction 90','repeat 4','    move 100 steps','    turn right 90 degrees','pen down'],o:[['להעביר את pen down לפני repeat'],['להוסיף pen up בסוף'],['לשנות ל־repeat 5'],['למחוק את erase all']],e:'<code>pen down</code> בא אחרי שהדמות כבר סיימה לזוז. העט צריך לרדת לפני התזוזה.',v:{r:'lines',want:0}},
+{l:2,t:'pe',g:()=>{const[n,nm]=P(shapes);const a=360/n;return{k:'c',p:'איזו צורה מצוירת?',s:['pen down',`repeat ${n}`,'    move 60 steps',`    turn right ${a} degrees`],o:O(0,nm,...shapes.filter(z=>z[0]!==n).map(z=>z[1]).sort(()=>Math.random()-.5)),e:`${n} צלעות וסיבוב של ${a} אחרי כל אחת. הכלל: זווית הסיבוב היא 360 חלקי מספר הצלעות, ${C(`360 / ${n} = ${a}`)}.`,v:{r:'closed',sides:n,shape:nm}};}},
+{l:2,t:'pe',k:'c',p:'כמה קווים יצוירו על הבמה?',s:['go to x: -200 y: 0','point in direction 90','pen down','move 100 steps','pen up','move 50 steps','pen down','move 100 steps'],o:[['2',1],['1',1],['3',1],['0',1]],e:'הקו הראשון מצויר כשהעט למטה. ב־50 הצעדים שבאמצע העט למעלה, אז שם נשאר רווח. אחר כך העט יורד שוב ומצויר קו שני.',v:{r:'lines'}},
+{l:2,t:'pe',k:'c',p:'איזו צורה מצוירת?',s:['pen down','repeat 2','    move 100 steps','    turn right 90 degrees','    move 50 steps','    turn right 90 degrees'],o:[['מלבן'],['ריבוע'],['משולש'],['קו ישר']],e:'בכל סיבוב מציירים צלע של 100 וצלע של 50. פעמיים, עם 4 פניות של 90: מלבן שאורכו 100 ורוחבו 50.',v:{r:'closed',sides:4}},
+{l:2,t:'pe',k:'w',p:'כתבו על דף תסריט שמצייר משולש שאורך כל צלע בו 100. השתמשו ב־<code>repeat</code>.',s:['when green flag clicked','erase all','pen up','go to x: 0 y: 0','point in direction 90','pen down','repeat 3','    move 100 steps','    turn right 120 degrees','pen up'],e:'3 צלעות, וזווית הסיבוב <code>360 / 3 = 120</code>. <code>pen down</code> בא אחרי <code>go to</code>.',v:{r:'closed',sides:3}},
+{l:2,t:'in',k:'c',p:'המשתמש עונה <code>cat</code> על השאלה הראשונה ו־<code>dog</code> על השנייה. מה הדמות אומרת?',s:['ask "Favorite animal?" and wait','ask "Another animal?" and wait','say (answer)'],o:[['dog',1],['cat',1],['cat dog',1],['answer',1]],e:'<code>answer</code> שומר רק את התשובה האחרונה. השאלה השנייה החליפה את <code>cat</code> ב־<code>dog</code>.',v:{in:['cat','dog'],r:'say'}},
+{l:2,t:'in',g:()=>{const n=SG()*R10(30,200);return{k:'c',p:`מקלידים ${C(n)}. איפה הדמות בסוף?`,s:['go to x: 0 y: 0','ask "Where to?" and wait','set x to (answer)'],o:O(1,xy(n,0),xy(0,n),xy(n,n),xy(0,0)),e:`${C('answer')} הוא ${C(n)}, ו־${C('set x to (answer)')} שם אותו ב־x. y לא משתנה ונשאר 0.`,v:{in:[String(n)],r:'pos'}};}},
+{l:2,t:'in',g:()=>{const a=R(2,20),b=R(2,9);return{k:'n',p:`מקלידים ${C(a)}. מה הדמות אומרת? הקלידו מספר.`,s:['ask "Pick a number" and wait','set num to (answer)',`change num by ${b}`,'say (num)'],a:a+b,e:`num מקבל את התשובה, ${a}, ואז גדל ב־${b}: ${C(`${a} + ${b} = ${a+b}`)}.`,v:{in:[String(a)],r:'say'}};}},
+{l:2,t:'if',k:'c',p:'מקלידים <code>12</code>. מה הדמות אומרת?',s:['ask "How old are you?" and wait','if (answer) > 12 then','    say "Teen"','else','    say "Kid"'],o:[['Kid',1],['Teen',1]],e:'<code>&gt;</code> הוא "גדול מ־" בלי שוויון. 12 לא גדול מ־12, אז הולכים ל־<code>else</code>.',v:{in:['12'],r:'say'}},
+{l:2,t:'if',k:'c',p:'מקלידים <code>15</code>. מה הדמות אומרת?',s:['ask "Enter a number" and wait','if (answer) < 10 then','    say "Small"','say "Done"'],o:[['רק Done'],['Small ואז Done'],['רק Small'],['שום דבר']],e:'15 לא קטן מ־10, אז מדלגים על מה שבתוך <code>if</code>. <code>say "Done"</code> נמצא מחוץ לתנאי, ולכן הוא רץ תמיד.',v:{in:['15'],r:'says',want:['Done']}},
+{l:2,t:'if',g:()=>{const x=SG()*R10(20,200);return{k:'c',p:'מה הדמות אומרת?',s:[`go to x: ${x} y: 0`,'if (x position) > 0 then','    say "Right side"','else','    say "Left side"'],o:O(1,x>0?'Right side':'Left side',x>0?'Left side':'Right side'),e:`x של הדמות הוא ${C(x)}. ${x>0?'הוא גדול מ־0, אז התנאי נכון.':'הוא לא גדול מ־0, אז הולכים ל־<code>else</code>.'}`,v:{r:'say'}};}},
+{l:2,t:'lg',k:'c',p:'עבור איזה מספר הדמות תגיד Valid?',s:['ask "Enter a number from 1 to 10" and wait','if <(answer) > 0> and <(answer) < 11> then','    say "Valid"','else','    say "Invalid"'],o:[['10',1],['11',1],['0',1],['-5',1]],e:'עם <code>and</code> שני התנאים חייבים להתקיים. 10 גדול מ־0 וגם קטן מ־11. 0 לא גדול מ־0, ו־11 לא קטן מ־11.',v:{pickIn:1,r:'say',want:'Valid'}},
+{l:2,t:'lg',g:()=>{const lo=R(1,5)*10,hi=lo+R(2,5)*10;const inp=P([lo,lo+5,hi-5,hi,lo-5,hi+5]);const A=inp>lo,B=inp<hi,ok=A&&B;return{k:'c',p:`מקלידים ${C(inp)}. מה הדמות אומרת?`,s:['ask "Enter a number" and wait',`if <(answer) > ${lo}> and <(answer) < ${hi}> then`,'    say "In"','else','    say "Out"'],o:O(1,ok?'In':'Out',ok?'Out':'In'),e:`${C(inp+' &gt; '+lo)} ${A?'נכון':'לא נכון'}, ו־${C(inp+' &lt; '+hi)} ${B?'נכון':'לא נכון'}. עם <code>and</code> שניהם צריכים להיות נכונים${ok?', והם נכונים.':', ולכן הולכים ל־<code>else</code>.'}`,v:{in:[String(inp)],r:'say'}};}},
+{l:2,t:'lg',g:()=>{const inp=P([-5,0,1,50,99,100,105]);const A=inp<0,B=inp>100,ok=A||B;return{k:'c',p:`מקלידים ${C(inp)}. מה הדמות אומרת?`,s:['ask "Enter a number" and wait','if <(answer) < 0> or <(answer) > 100> then','    say "Out of range"','else','    say "OK"'],o:O(1,ok?'Out of range':'OK',ok?'OK':'Out of range'),e:`${C(inp+' &lt; 0')} ${A?'נכון':'לא נכון'}, ו־${C(inp+' &gt; 100')} ${B?'נכון':'לא נכון'}. עם <code>or</code> מספיק אחד נכון${ok?'.':', ואף אחד לא נכון, אז OK.'}`,v:{in:[String(inp)],r:'say'}};}},
+{l:2,t:'lp',g:()=>{const n=R(3,6),s=n*(n+1)/2,list=[...Array(n)].map((_,i)=>i+1);return{k:'n',p:'מה הערך של sum בסוף? הקלידו מספר.',s:['set count to 0','set sum to 0',`repeat ${n}`,'    change count by 1','    change sum by (count)','say (sum)'],a:s,e:`count עולה ${list.join(', ')} (הוא מונה), ו־sum צובר אותם (הוא צובר): ${C(`${list.join(' + ')} = ${s}`)}.`,v:{r:'var:sum'}};}},
+{l:2,t:'lp',g:()=>{const a=R(2,4),b=R(2,5);return{k:'n',p:'כמה פעמים הדמות אומרת Hi? הקלידו מספר.',s:[`repeat ${a}`,`    repeat ${b}`,'        say "Hi" for 2 seconds'],a:a*b,e:`הלולאה הפנימית אומרת Hi ${b} פעמים, והחיצונית חוזרת עליה ${a} פעמים: ${C(`${a} × ${b} = ${a*b}`)}.`,v:{r:'count'}};}},
+{l:2,t:'lp',k:'n',p:'מה הערך של points בסוף? הקלידו מספר.',s:['set points to 10','change points by 5','set points to 3','say (points)'],a:3,e:'אחרי <code>change</code> הערך הוא 15, אבל <code>set points to 3</code> מוחק אותו וקובע 3.',v:{r:'var:points'}},
+{l:2,t:'lp',g:()=>{const n=R(3,5),dx=R(2,5)*10,dy=R(1,4)*10;return{k:'c',p:'איפה הדמות בסוף?',s:['go to x: 0 y: 0',`repeat ${n}`,`    change x by ${dx}`,`    change y by ${dy}`],o:O(1,xy(n*dx,n*dy),xy(dx,dy),xy(n*dy,n*dx),xy(n*dx,dy)),e:`בכל סיבוב x גדל ב־${dx} ו־y גדל ב־${dy}, ${n} פעמים: x הוא ${C(`${n} × ${dx} = ${n*dx}`)} ו־y הוא ${C(`${n} × ${dy} = ${n*dy}`)}.`,v:{r:'pos'}};}},
+{l:2,t:'lp',g:()=>{const a=R(4,9),n=R(2,a-1);return{k:'n',p:'מה הערך של lives בסוף? הקלידו מספר.',s:[`set lives to ${a}`,`repeat ${n}`,'    change lives by -1','say (lives)'],a:a-n,e:`מתחילים ב־${a} ומורידים 1, ${n} פעמים: ${C(`${a} - ${n} = ${a-n}`)}.`,v:{r:'var:lives'}};}},
+{l:2,t:'wr',k:'w',p:'כתבו על דף תסריט שמצייר ריבוע שאורך כל צלע בו 80, ומתחיל במרכז הבמה. השתמשו ב־<code>repeat</code>.',s:['when green flag clicked','erase all','pen up','go to x: 0 y: 0','point in direction 90','pen down','repeat 4','    move 80 steps','    turn right 90 degrees','pen up'],e:'<code>pen down</code> בא אחרי <code>go to</code>, כדי שלא יצויר קו מהמקום הקודם. 4 צלעות, סיבוב של 90.',v:{r:'closed',sides:4}},
+{l:2,t:'wr',k:'w',p:'כתבו על דף תסריט ששואל מה הסיסמה. אם עונים <code>1234</code> הדמות אומרת Welcome, ואחרת Wrong password.',s:['when green flag clicked','ask "What is the password?" and wait','if (answer) = 1234 then','    say "Welcome"','else','    say "Wrong password"'],e:'משווים את <code>answer</code> לסיסמה עם <code>=</code>, ומשתמשים ב־<code>if ... then ... else</code>.',v:{in:['1234'],r:'say',want:'Welcome'}},
+{l:2,t:'wr',k:'w',p:'כתבו על דף תסריט ששואל מספר. אם המספר גדול מ־50, הדמות קופצת ל־<code>x: 200 y: 0</code>, ואחרת ל־<code>x: -200 y: 0</code>.',s:['when green flag clicked','ask "Enter a number" and wait','if (answer) > 50 then','    go to x: 200 y: 0','else','    go to x: -200 y: 0'],e:'העיקר: <code>if ... then ... else</code> עם <code>answer</code> בתוך התנאי.',v:{in:['60'],r:'pos',want:'x: 200 y: 0'}},
+
+/* ---------- קשה ---------- */
+{l:3,t:'mo',k:'c',p:'לאן פונה הדמות בסוף?',s:['point in direction 90','turn right 90 degrees','turn right 90 degrees'],o:[['שמאלה (\u2066-90\u2069)'],['למטה (180)'],['למעלה (0)'],['ימינה (90)']],e:'כל סיבוב ימינה מוסיף 90: מ־90 ל־180 (למטה), ואז שמאלה. סקראץ׳ כותב את הכיוון הזה <code>-90</code>.',v:{r:'dir',want:-90}},
+{l:3,t:'mo',g:()=>{const a=R(5,12)*10,b=R(3,10)*10;let c;do{c=R(2,10)*10;}while(c===a);return{k:'c',p:'איפה הדמות בסוף?',s:['go to x: 0 y: 0','point in direction 90',`move ${a} steps`,'turn left 90 degrees',`move ${b} steps`,'turn left 90 degrees',`move ${c} steps`],o:O(1,xy(a-c,b),xy(a+c,b),xy(a-c,-b),xy(a,b-c)),e:`${a} ימינה, פנייה שמאלה (עכשיו למעלה) ועלייה של ${b}, ועוד פנייה שמאלה (עכשיו שמאלה) וחזרה של ${c}. x הוא ${C(`${a} - ${c} = ${a-c}`)} ו־y הוא ${C(b)}.`,v:{r:'pos'}};}},
+{l:3,t:'mo',g:()=>{const s=R(4,10)*10;return{k:'c',p:'איפה הדמות בסוף?',s:['go to x: 0 y: 0','point in direction 90','repeat 3',`    move ${s} steps`,'    turn right 90 degrees'],o:O(1,xy(0,-s),xy(0,0),xy(s,-s),xy(s,0)),e:`ימינה ${s} (${C(xy(s,0))}), למטה ${s} (${C(xy(s,-s))}), שמאלה ${s} (${C(xy(0,-s))}). אלה רק 3 צלעות של ריבוע, אז היא עוד לא חזרה למרכז.`,v:{r:'pos'}};}},
+{l:3,t:'mo',g:()=>{const x0=R10(50,150),y0=R10(20,100),n=R(3,4),dx=-R(2,5)*10,dy=-R(1,3)*10;return{k:'c',p:'איפה הדמות בסוף?',s:[`go to x: ${x0} y: ${y0}`,`repeat ${n}`,`    change x by ${dx}`,`    change y by ${dy}`],o:O(1,xy(x0+n*dx,y0+n*dy),xy(x0+dx,y0+dy),xy(x0-n*dx,y0-n*dy),xy(n*dx,n*dy)),e:`בכל סיבוב x יורד ב־${-dx} ו־y יורד ב־${-dy}, ${n} פעמים. x: ${C(`${x0} - ${n} × ${-dx} = ${x0+n*dx}`)}, ו־y: ${C(`${y0} - ${n} × ${-dy} = ${y0+n*dy}`)}.`,v:{r:'pos'}};}},
+{l:3,t:'pe',g:()=>{const[n,nm]=P(shapes.filter(z=>z[0]!==4));return{k:'n',p:`התסריט אמור לצייר ${nm}, צורה עם ${n} צלעות. איזה מספר חסר בבלוק turn? הקלידו מספר.`,s:['pen down',`repeat ${n}`,'    move 50 steps','    turn right ____ degrees'],a:360/n,e:`זווית הסיבוב היא 360 חלקי מספר הצלעות: ${C(`360 / ${n} = ${360/n}`)}.`,v:{fillA:1,r:'closed',sides:n}};}},
+{l:3,t:'pe',g:()=>{const a=P([120,72,60,45,40,36]);return{k:'n',p:'כמה פעמים צריך לחזור כדי שהצורה תיסגר? הקלידו מספר.',s:['pen down','repeat ____','    move 40 steps',`    turn right ${a} degrees`],a:360/a,e:`בסך הכל צריך להסתובב 360 מעלות: ${C(`360 / ${a} = ${360/a}`)}.`,v:{fillA:1,r:'closed',sides:360/a}};}},
+{l:3,t:'pe',k:'c',p:'למה כדאי לשים <code>pen up</code> לפני <code>go to</code> שמעביר את הדמות לנקודת ההתחלה?',o:[['כדי שלא יצויר קו מהמקום הקודם לנקודת ההתחלה'],['כדי למחוק את מה שצויר קודם'],['כדי שהדמות תזוז מהר יותר'],['כדי לשנות את צבע העט']],e:'כשהעט למטה, גם <code>go to</code> מצייר קו בדרך. מרימים את העט, עוברים לנקודה, ורק אז <code>pen down</code>.'},
+{l:3,t:'in',g:()=>{const x0=R10(-150,-30),n=R10(40,200);return{k:'c',p:`מקלידים ${C(n)}. איפה הדמות בסוף?`,s:[`go to x: ${x0} y: 0`,'ask "How far?" and wait','change x by (answer)'],o:O(1,xy(x0+n,0),xy(n,0),xy(x0-n,0),xy(x0,n)),e:`${C('change x by')} מוסיף ל־x את התשובה: ${C(`${x0} + ${n} = ${x0+n}`)}.`,v:{in:[String(n)],r:'pos'}};}},
+{l:3,t:'in',g:()=>{const a=R(2,9);let b;do{b=R(2,9);}while(b===a);return{k:'c',p:`המשתמש מקליד ${C(a)} ואחר כך ${C(b)}. מה הדמות אומרת?`,s:['ask "First number?" and wait','set first to (answer)','ask "Second number?" and wait','say (first)'],o:O(1,String(a),String(b),String(a+b),'first'),e:`${C('answer')} מתחלף בכל שאלה, אבל first קיבל את ${a} לפני השאלה השנייה ושומר אותו. כך משתמשים במשתנה כדי לזכור תשובה.`,v:{in:[String(a),String(b)],r:'say'}};}},
+{l:3,t:'if',k:'c',p:'תנאי בתוך תנאי. מקלידים <code>100</code>. מה הדמות אומרת?',s:['ask "Enter a number" and wait','if (answer) > 0 then','    if (answer) > 100 then','        say "Big"','    else','        say "Small"','else','    say "Not positive"'],o:[['Small',1],['Big',1],['Not positive',1]],e:'100 גדול מ־0, אז נכנסים לתנאי החיצוני. 100 לא גדול מ־100, אז מגיעים ל־<code>else</code> הפנימי.',v:{in:['100'],r:'say'}},
+{l:3,t:'if',g:()=>{const inp=P([45,59,60,75,89,90,100]);const say=inp<60?'Keep trying':inp<90?'Good':'Excellent';return{k:'c',p:`מקלידים ${C(inp)}. מה הדמות אומרת?`,s:['ask "Enter your grade" and wait','if (answer) < 60 then','    say "Keep trying"','else','    if (answer) < 90 then','        say "Good"','    else','        say "Excellent"'],o:O(1,say,'Keep trying','Good','Excellent'),e:`${C(inp+' &lt; 60')} ${inp<60?'נכון, אז Keep trying.':`לא נכון, אז עוברים ל־<code>else</code>. שם ${C(inp+' &lt; 90')} ${inp<90?'נכון, אז Good.':'לא נכון, אז Excellent.'}`}`,v:{in:[String(inp)],r:'say'}};}},
+{l:3,t:'if',g:()=>{const x=P([-200,-150,-100,-60,0,60,100,150,200]);const say=x>100?'Far right':x<-100?'Far left':'Middle';return{k:'c',p:'מה הדמות אומרת?',s:[`go to x: ${x} y: 0`,'if (x position) > 100 then','    say "Far right"','else','    if (x position) < -100 then','        say "Far left"','    else','        say "Middle"'],o:O(1,say,'Far right','Far left','Middle'),e:`x הוא ${C(x)}. ${x>100?`${C(x+' &gt; 100')} נכון, אז Far right.`:`${C(x+' &gt; 100')} לא נכון, אז עוברים ל־<code>else</code>. שם ${C(x+' &lt; -100')} ${x<-100?'נכון, אז Far left.':'לא נכון, אז Middle.'}`}`,v:{r:'say'}};}},
+{l:3,t:'lg',k:'c',p:'איזה תנאי גורם לדמות להגיד In the middle רק כש־x שלה בין <code>-50</code> ל־<code>50</code>?',s:['if <____> then','    say "In the middle"'],o:[['<(x position) > -50> and <(x position) < 50>',1],['<(x position) > -50> or <(x position) < 50>',1],['<(x position) > 50> and <(x position) < -50>',1],['<(x position) < -50> or <(x position) > 50>',1]],e:'x צריך להיות גם גדול מ־<code>-50</code> וגם קטן מ־<code>50</code>, ולכן <code>and</code>. עם <code>or</code> כל נקודה על הבמה הייתה נחשבת באמצע.',v:{mid:1}},
+{l:3,t:'lg',g:()=>{const x=SG()*R10(20,200),y=SG()*R10(20,150);const ok=x>0&&y>0;return{k:'c',p:'מה הדמות אומרת?',s:[`go to x: ${x} y: ${y}`,'if <(x position) > 0> and <(y position) > 0> then','    say "Top right"','else','    say "Somewhere else"'],o:O(1,ok?'Top right':'Somewhere else',ok?'Somewhere else':'Top right'),e:`x הוא ${C(x)} ו־y הוא ${C(y)}. ${ok?'שניהם גדולים מ־0, אז התנאי עם <code>and</code> נכון.':`${x>0?'y':'x'} לא גדול מ־0, ועם <code>and</code> זה מספיק כדי שהתנאי לא יתקיים.`}`,v:{r:'say'}};}},
+{l:3,t:'lg',k:'c',p:'עבור איזה מספר הדמות תגיד Yes?',s:['ask "Enter a number" and wait','if <(answer) > 10> or <(answer) < 5> then','    say "Yes"','else','    say "No"'],o:[['3',1],['5',1],['7',1],['10',1]],e:'עם <code>or</code> מספיק תנאי אחד. 3 קטן מ־5. 5 ו־10 הם הגבולות עצמם, ו־<code>&lt;</code> ו־<code>&gt;</code> לא כוללים אותם. 7 לא מקיים אף אחד מהתנאים.',v:{pickIn:1,r:'say',want:'Yes'}},
+{l:3,t:'lp',g:()=>{const x0=R10(-200,-60),s=R(1,3)*10,d=R(1,2)*10,n=R(3,4);let tot=0;const parts=[];for(let i=0;i<n;i++){parts.push(s+i*d);tot+=s+i*d;}return{k:'c',p:'איפה הדמות בסוף?',s:[`go to x: ${x0} y: 0`,'point in direction 90',`set steps to ${s}`,`repeat ${n}`,'    move (steps) steps',`    change steps by ${d}`],o:O(1,xy(x0+tot,0),xy(x0+n*s,0),xy(x0+tot+s+n*d,0),xy(x0+tot-s,0)),e:`הדמות זזה ${parts.join(', ')}, כלומר ${tot} בסך הכל: ${C(`${x0} + ${tot} = ${x0+tot}`)}. בסוף steps שווה ${s+n*d}.`,v:{r:'pos'}};}},
+{l:3,t:'lp',k:'c',p:'התסריט אמור לספור כמה פעמים ענו yes מתוך 3 שאלות, אבל תמיד אומר 0 או 1. מה התיקון?',s:['repeat 3','    set yesCount to 0','    ask "Do you like pizza?" and wait','    if (answer) = "yes" then','        change yesCount by 1','say (yesCount)'],o:[['להעביר את set yesCount to 0 לפני repeat'],['לשנות ל־change yesCount by 0'],['להכניס את say לתוך הלולאה'],['לשנות ל־repeat 1']],e:'<code>set</code> בתוך הלולאה מאפס את המשתנה בכל סיבוב. מונה מאפסים פעם אחת, לפני הלולאה.',v:{in:['yes','yes','yes'],r:'say',want:'1'}},
+{l:3,t:'lp',g:()=>{const ins=[R(2,20),R(2,20),R(2,20)],s=ins[0]+ins[1]+ins[2];return{k:'n',p:`המשתמש מקליד ${C(ins[0])}, אחר כך ${C(ins[1])} ואחר כך ${C(ins[2])}. מה הדמות אומרת? הקלידו מספר.`,s:['set total to 0','repeat 3','    ask "Enter a number" and wait','    change total by (answer)','say (total)'],a:s,e:`total הוא צובר: מתחיל ב־0 ומוסיף כל תשובה: ${C(`${ins.join(' + ')} = ${s}`)}.`,v:{in:ins.map(String),r:'say'}};}},
+{l:3,t:'lp',g:()=>{const ins=[0,0,0,0].map(()=>P([3,8,10,11,15,20,25]));const big=ins.filter(v=>v>10),c=big.length;return{k:'n',p:`המשתמש מקליד ${ins.map(C).join(', ')}. מה הדמות אומרת? הקלידו מספר.`,s:['set big to 0','repeat 4','    ask "Enter a number" and wait','    if (answer) > 10 then','        change big by 1','say (big)'],a:c,e:`big הוא מונה: הוא גדל ב־1 רק כשהתשובה גדולה מ־10. ${c?`המספרים שגדולים מ־10: ${big.join(', ')}.`:'אף מספר לא גדול מ־10.'}${ins.includes(10)?' 10 לא גדול מ־10, ולכן לא נספר.':''}`,v:{in:ins.map(String),r:'say'}};}},
+{l:3,t:'lp',k:'c',p:'התסריט סופר כמה פעמים ענו yes. איזה בלוק חסר?',s:['set yesCount to 0','repeat 3','    ask "Do you like pizza?" and wait','    if (answer) = "yes" then','        ____','say (yesCount)'],o:[['change yesCount by 1',1],['set yesCount to 1',1],['set yesCount to 0',1],['change yesCount by (answer)',1]],e:'מונה גדל ב־1 בכל פעם: <code>change yesCount by 1</code>. עם <code>set yesCount to 1</code> הוא היה נשאר 1 גם אחרי 3 תשובות yes.',v:{fill:1,in:['yes','yes','yes'],r:'say',want:'3'}},
+{l:3,t:'lp',g:()=>{const a=R(2,5),n=R(1,5);const left=a-n,ok=left>0;return{k:'c',p:'מה הדמות אומרת?',s:[`set lives to ${a}`,`repeat ${n}`,'    change lives by -1','if (lives) > 0 then','    say "Still playing"','else','    say "Game over"'],o:O(1,ok?'Still playing':'Game over',ok?'Game over':'Still playing'),e:`lives מתחיל ב־${a} ויורד ב־1, ${n} פעמים: ${C(`${a} - ${n} = ${left}`)}. ${ok?`${C(left)} גדול מ־0, אז Still playing.`:`${C(left)} לא גדול מ־0, אז Game over.`}`,v:{r:'say'}};}},
+{l:3,t:'wr',k:'w',p:'אתגר: כתבו על דף תסריט ששואל 3 פעמים מספר (עם <code>repeat</code>), מחבר את כולם במשתנה total ואומר את total. אם total גדול מ־100 הדמות אומרת גם Wow, ואחרת OK.',s:['when green flag clicked','set total to 0','repeat 3','    ask "Enter a number" and wait','    change total by (answer)','say (total) for 2 seconds','if (total) > 100 then','    say "Wow"','else','    say "OK"'],e:'<code>set total to 0</code> לפני הלולאה, <code>change total by (answer)</code> בתוכה, והתנאי אחרי הלולאה.',v:{in:['50','40','20'],r:'says',want:['110','Wow']}},
+{l:3,t:'wr',k:'w',p:'כתבו על דף תסריט ששואל 5 פעמים מספר, סופר במשתנה count כמה מהמספרים גדולים מ־10, ובסוף אומר את count.',s:['when green flag clicked','set count to 0','repeat 5','    ask "Enter a number" and wait','    if (answer) > 10 then','        change count by 1','say (count) for 2 seconds'],e:'<code>set count to 0</code> לפני הלולאה. בתוך הלולאה: שאלה, ותנאי עם <code>change count by 1</code>. <code>say</code> בא אחרי הלולאה.',v:{in:['5','11','10','30','2'],r:'say',want:'2'}},
+{l:3,t:'wr',k:'w',p:'כתבו על דף תסריט ששואל מספר. אם המספר בין 1 ל־10 (כולל 1 ו־10), הדמות אומרת Good, ואחרת Out of range. השתמשו ב־<code>and</code>.',s:['when green flag clicked','ask "Enter a number from 1 to 10" and wait','if <(answer) > 0> and <(answer) < 11> then','    say "Good"','else','    say "Out of range"'],e:'כדי ש־1 ו־10 ייכללו כותבים <code>&gt; 0</code> ו־<code>&lt; 11</code>. בבלוקים האלה אין "גדול או שווה", אז מזיזים את הגבול ב־1.',v:{in:['10'],r:'say',want:'Good'}}
 ];
-const CMDS=[['go to x: y:','קופץ מיד לנקודה'],['glide 1 secs to x: y:','גולש לנקודה בזמן שנקבע'],['move 10 steps','זז קדימה, לכיוון שאליו הדמות פונה'],['turn right 15 degrees','מסתובב עם כיוון השעון'],['point in direction 90','פונה לכיוון מסוים'],['change x by 10','מוסיף ל־x (מספר שלילי מוריד)'],['set x to 0','קובע את x לערך מסוים'],['pen down / pen up','מתחיל או מפסיק לצייר בזמן תזוזה'],['erase all','מוחק את כל הציורים'],['set pen color to','צבע הקו'],['set pen size to','עובי הקו'],['ask [ ] and wait','שואל ומחכה שיקלידו תשובה'],['answer','התשובה האחרונה שהוקלדה'],['say [ ] for 2 seconds','מציג טקסט בבועה'],['if < > then','מריץ את מה שבפנים רק אם התנאי נכון'],['if < > then ... else','אם נכון, החלק הראשון. אחרת, החלק השני'],['< > and < >','נכון רק אם שני התנאים נכונים'],['< > or < >','נכון אם לפחות תנאי אחד נכון'],['repeat 10','חוזר על מה שבפנים מספר פעמים'],['set [var] to 0','קובע ערך למשתנה ומוחק את הקודם'],['change [var] by 1','מוסיף למשתנה']];
+
+const N=10;
+const CMDS=[['go to x: y:','קופץ מיד לנקודה'],['glide 1 secs to x: y:','גולש לנקודה בזמן שנקבע'],['move 10 steps','זז קדימה, לכיוון שאליו הדמות פונה'],['turn right 15 degrees','מסתובב עם כיוון השעון'],['turn left 15 degrees','מסתובב נגד כיוון השעון'],['point in direction 90','פונה לכיוון מסוים'],['change x by 10','מוסיף ל־x (מספר שלילי מוריד)'],['set x to 0','קובע את x לערך מסוים'],['x position / y position','איפה הדמות עכשיו'],['pen down / pen up','מתחיל או מפסיק לצייר בזמן תזוזה'],['erase all','מוחק את כל הציורים'],['set pen color to','צבע הקו'],['set pen size to','עובי הקו'],['ask [ ] and wait','שואל ומחכה שיקלידו תשובה'],['answer','התשובה האחרונה שהוקלדה'],['say [ ] for 2 seconds','מציג טקסט בבועה'],['if < > then','מריץ את מה שבפנים רק אם התנאי נכון'],['if < > then ... else','אם נכון, החלק הראשון. אחרת, החלק השני'],['< > and < >','נכון רק אם שני התנאים נכונים'],['< > or < >','נכון אם לפחות תנאי אחד נכון'],['repeat 10','חוזר על מה שבפנים מספר פעמים'],['set [var] to 0','קובע ערך למשתנה ומוחק את הקודם'],['change [var] by 1','מוסיף למשתנה']];
 
 const CHEER=['כל הכבוד!','מצוין!','איזה יופי!','בול!','נכון מאוד!','אלופים!','יפה מאוד!'];
 const TRY=['כמעט! ההסבר יעזור לפעם הבאה.','לא נורא, ככה לומדים.','עוד לא, אבל עכשיו כבר תדעו.','טעות זה חלק מהתרגול. קראו את ההסבר.'];
 const STAR='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]];}return a;};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const cat=l=>{
   if(/^_+$/.test(l))return'gap';
@@ -170,94 +258,124 @@ const draw=nodes=>nodes.map((n,i)=>{
 }).join('');
 const script=s=>s?`<div class="area">${draw(tree(s))}</div>`:'';
 
-let st;
-const fresh=only=>{
-  const list=only||Q.map((_,i)=>i);
+const make=b=>{const q=b.g?Object.assign({},b.g(),{l:b.l,t:b.t}):Object.assign({},b);delete q.g;delete q.v;return q;};
+const pickRound=lv=>{
+  const pool=BANK.filter(b=>b.l===lv),groups={};
+  pool.forEach(b=>{(groups[b.t]=groups[b.t]||[]).push(b);});
+  const keys=shuffle(Object.keys(groups));keys.forEach(k=>{groups[k]=shuffle(groups[k]);});
+  const out=[];
+  while(out.length<Math.min(N,pool.length)){for(const k of keys){if(out.length>=N)break;if(groups[k].length)out.push(groups[k].pop());}}
+  out.sort((a,b)=>TORDER.indexOf(a.t)-TORDER.indexOf(b.t));
+  return out.map(make);
+};
+let st=null;
+const fresh=(lv,qs)=>{
+  qs=qs||pickRound(lv);
   const order={};
-  list.forEach(i=>{if(Q[i].o){const a=Q[i].o.map((_,j)=>j);for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]];}order[i]=a;}});
-  return{list,pos:0,res:{},pick:{},msg:{},order,done:false};
+  qs.forEach((q,i)=>{if(q.o)order[i]=shuffle(q.o.map((_,j)=>j));});
+  return{lv,qs,pos:0,res:{},pick:{},msg:{},order,done:false};
 };
 const app=document.getElementById('app');
+let justNow=false;
+
+const renderHome=()=>{
+  const cnt=l=>BANK.filter(b=>b.l===l).length;
+  app.innerHTML=`<h2>באיזו רמה מתרגלים?</h2>
+  <p class="small">כדאי להתחיל בקל ולעלות. בכל סיבוב ${N} שאלות שנבחרות באקראי, וחלק מהמספרים משתנים בכל פעם.</p>
+  <div class="lvls">${[1,2,3].map(l=>`<button type="button" class="lv lv${l}" data-lv="${l}"><span class="lvn">${LV[l]}</span><span>${LVD[l]}</span><span class="small">${cnt(l)} שאלות במאגר</span></button>`).join('')}</div>`;
+  save();
+};
 
 const render=()=>{
+  if(!st)return renderHome();
   if(st.done)return renderEnd();
-  const qi=st.list[st.pos],q=Q[qi],r=st.res[qi],n=st.list.length;
-  const bar=st.list.map((i,j)=>`<i class="${st.res[i]===true?'ok':st.res[i]===false?'bad':j===st.pos?'now':''}"></i>`).join('');
+  const i=st.pos,q=st.qs[i],r=st.res[i],n=st.qs.length;
+  const bar=st.qs.map((_,j)=>`<i class="${st.res[j]===true?'ok':st.res[j]===false?'bad':j===st.pos?'now':''}"></i>`).join('');
   let body='';
   if(q.k==='c'){
-    body='<div class="opts">'+st.order[qi].map(j=>{
+    body='<div class="opts">'+st.order[i].map(j=>{
       const [txt,ltr]=q.o[j];
       let cls='opt'+(ltr?' ltr':'');
-      if(r!==undefined){if(j===0)cls+=' ok';else if(st.pick[qi]===j)cls+=' bad';}
+      if(r!==undefined){if(j===0)cls+=' ok';else if(st.pick[i]===j)cls+=' bad';}
       return `<button type="button" class="${cls}" data-j="${j}" ${r!==undefined?'disabled':''}>${esc(txt)}</button>`;
     }).join('')+'</div>';
   }else if(q.k==='n'){
-    const v=st.pick[qi]??'';
+    const v=st.pick[i]??'';
     body=`<form class="num" id="nf"><input id="ni" inputmode="numeric" autocomplete="off" aria-label="תשובה" value="${esc(v)}" ${r!==undefined?'disabled':''}><button class="go" type="submit" ${r!==undefined?'disabled':''}>בדיקה</button></form>`;
   }else{
-    body=r===undefined&&!st.pick[qi]?'<button class="go" type="button" id="reveal">הראו תשובה</button>':'';
+    body=r===undefined&&!st.pick[i]?'<button class="go" type="button" id="reveal">הראו תשובה</button>':'';
   }
   let fb='';
-  if(q.k==='w'&&(st.pick[qi]||r!==undefined)){
+  const gain=`<span class="gain${justNow?' pop':''}">${STAR}+1</span>`;
+  if(q.k==='w'&&(st.pick[i]||r!==undefined)){
     fb=`<p class="small">תשובה אפשרית (יש גם דרכים נכונות אחרות):</p>${script(q.s)}<div class="fb ok" style="background:var(--code)">${q.e}</div>`;
     if(r===undefined)fb+='<div class="row" style="justify-content:flex-start"><button class="go" type="button" data-self="1">צדקתי</button><button class="go alt" type="button" data-self="0">עוד לא</button></div>';
+    else fb+=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(st.msg[i]||'')}${r?gain:''}</b></div>`;
   }else if(r!==undefined){
-    let lead=st.msg[qi]||(r?'נכון!':'לא בדיוק.');
+    let lead=st.msg[i]||(r?'נכון!':'לא בדיוק.');
     if(!r&&q.k==='n')lead+=` התשובה היא ${q.a}.`;
-    fb=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(lead)}${r?`<span class="gain${justNow?' pop':''}">${STAR}+1</span>`:''}</b>${q.e}</div>`;
+    fb=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(lead)}${r?gain:''}</b>${q.e}</div>`;
   }
-  if(q.k==='w'&&r!==undefined)fb+=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(st.msg[qi]||'')}${r?`<span class="gain${justNow?' pop':''}">${STAR}+1</span>`:''}</b></div>`;
-  const canNext=r!==undefined;
-  const stars=st.list.filter(i=>st.res[i]===true).length;
+  const stars=st.qs.filter((_,j)=>st.res[j]===true).length;
   app.innerHTML=`<div class="bar" aria-hidden="true">${bar}</div>
-  <div class="meta"><span>שאלה ${st.pos+1} מתוך ${n}</span><span class="r"><span class="stars${justNow&&r?' pop':''}" aria-label="${stars} כוכבים">${STAR}${stars}</span><span class="chip">${T[q.t]}</span></span></div>
+  <div class="meta"><span>שאלה ${i+1} מתוך ${n}</span><span class="r"><span class="stars${justNow&&r?' pop':''}" aria-label="${stars} כוכבים">${STAR}${stars}</span><span class="chip lvc lv${st.lv}">${LV[st.lv]}</span><span class="chip">${T[q.t]}</span></span></div>
   <h2>${q.p}</h2>${q.k==='w'?'':script(q.s)}${body}${fb}
-  <div class="nav"><button class="go alt" type="button" id="prev" ${st.pos?'':'disabled'}>הקודמת</button><button class="go" type="button" id="next" ${canNext?'':'disabled'}>${st.pos===n-1?'לסיכום':'הבאה'}</button></div>`;
+  <div class="nav"><button class="go alt" type="button" id="prev" ${i?'':'disabled'}>הקודמת</button><button class="go" type="button" id="next" ${r!==undefined?'':'disabled'}>${i===n-1?'לסיכום':'הבאה'}</button></div>
+  <div class="links"><button type="button" class="link" id="newround">סיבוב חדש</button><button type="button" class="link" id="home">החלפת רמה</button></div>`;
   justNow=false;
   save();
 };
-let justNow=false;
 
 const renderEnd=()=>{
-  const n=st.list.length,ok=st.list.filter(i=>st.res[i]===true).length;
-  const wrong=st.list.filter(i=>st.res[i]!==true);
-  const topics={};wrong.forEach(i=>{topics[Q[i].t]=(topics[Q[i].t]||0)+1;});
-  const msg=ok===n?'מושלם! כל הכוכבים שלכם, אתם מוכנים למבחן!':ok>=n*0.75?'עבודה מצוינת! עוד קצת חזרה וזה שם.':ok>=n*0.5?'יפה! כבר חצי הדרך. עוד סיבוב תרגול ותראו כמה זה משתפר.':'התחלה טובה! כל תרגול מקרב. חזרו על הנושאים האלה ונסו שוב.';
-  const row=st.list.map(i=>st.res[i]===true?STAR:STAR.replace('class="st"','class="st off"')).join('');
-  app.innerHTML=`<div class="end"><div class="big">${ok}/${n}</div><div class="allstars" aria-label="${ok} כוכבים מתוך ${n}">${row}</div><h2>${msg}</h2>
+  const n=st.qs.length,ok=st.qs.filter((_,j)=>st.res[j]===true).length;
+  const wrong=st.qs.filter((_,j)=>st.res[j]!==true);
+  const topics={};wrong.forEach(q=>{topics[q.t]=(topics[q.t]||0)+1;});
+  const pass=ok>=n*0.8;
+  let msg=ok===n?'מושלם! כל הכוכבים שלכם!':ok>=n*0.75?'עבודה מצוינת! עוד קצת חזרה וזה שם.':ok>=n*0.5?'יפה! כבר חצי הדרך. עוד סיבוב תרגול ותראו כמה זה משתפר.':'התחלה טובה! כל תרגול מקרב. חזרו על הנושאים האלה ונסו שוב.';
+  let up='';
+  if(pass&&st.lv<3){msg+=` אתם מוכנים לרמה ${LV[st.lv+1]}.`;up=`<button class="go" type="button" id="up">לעלות לרמה ${LV[st.lv+1]}</button>`;}
+  else if(pass)msg+=' עברתם את הרמה הקשה, אתם מוכנים למבחן!';
+  const row=st.qs.map((_,j)=>st.res[j]===true?STAR:STAR.replace('class="st"','class="st off"')).join('');
+  app.innerHTML=`<div class="end"><span class="chip lvc lv${st.lv}">רמה ${LV[st.lv]}</span><div class="big">${ok}/${n}</div><div class="allstars" aria-label="${ok} כוכבים מתוך ${n}">${row}</div><h2>${msg}</h2>
   ${wrong.length?`<p class="small">כדאי לחזור על:</p><ul>${Object.keys(topics).map(t=>`<li><span>${T[t]}</span><span>${topics[t]} ${topics[t]===1?'שאלה':'שאלות'}</span></li>`).join('')}</ul>`:''}
-  <div class="row">${wrong.length?'<button class="go" type="button" id="retry">לתרגל רק את מה שטעיתי</button>':''}<button class="go alt" type="button" id="again">מההתחלה</button></div></div>`;
+  <div class="row">${up}<button class="go${up?' alt':''}" type="button" id="again">סיבוב חדש ברמה ${LV[st.lv]}</button>${wrong.length?'<button class="go alt" type="button" id="retry">לתרגל רק את מה שטעיתי</button>':''}<button class="go alt" type="button" id="home">החלפת רמה</button></div></div>`;
   save();
 };
 
-const answer=(qi,ok)=>{st.res[qi]=ok;st.msg=st.msg||{};st.msg[qi]=pickOne(ok?CHEER:TRY);justNow=true;render();};
+const answer=(i,ok)=>{st.res[i]=ok;st.msg[i]=pickOne(ok?CHEER:TRY);justNow=true;render();};
+const go=next=>{st=next;render();window.scrollTo(0,0);};
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  const qi=st.list[st.pos];
-  if(b.dataset.j!==undefined){const j=+b.dataset.j;st.pick[qi]=j;answer(qi,j===0);}
-  else if(b.id==='reveal'){st.pick[qi]=true;render();}
-  else if(b.dataset.self!==undefined){answer(qi,b.dataset.self==='1');}
-  else if(b.id==='next'){if(st.pos<st.list.length-1)st.pos++;else st.done=true;render();window.scrollTo(0,0);}
+  if(b.dataset.lv!==undefined)return go(fresh(+b.dataset.lv));
+  if(b.id==='home')return go(null);
+  if(!st)return;
+  const i=st.pos;
+  if(b.dataset.j!==undefined){const j=+b.dataset.j;st.pick[i]=j;answer(i,j===0);}
+  else if(b.id==='reveal'){st.pick[i]=true;render();}
+  else if(b.dataset.self!==undefined){answer(i,b.dataset.self==='1');}
+  else if(b.id==='next'){if(st.pos<st.qs.length-1)st.pos++;else st.done=true;render();window.scrollTo(0,0);}
   else if(b.id==='prev'){st.pos--;render();}
-  else if(b.id==='again'){st=fresh();render();}
-  else if(b.id==='retry'){st=fresh(st.list.filter(i=>st.res[i]!==true));render();}
+  else if(b.id==='again'||b.id==='newround')go(fresh(st.lv));
+  else if(b.id==='up')go(fresh(Math.min(3,st.lv+1)));
+  else if(b.id==='retry')go(fresh(st.lv,st.qs.filter((_,j)=>st.res[j]!==true)));
 });
 app.addEventListener('submit',e=>{
   e.preventDefault();
-  const qi=st.list[st.pos],v=document.getElementById('ni').value.trim().replace('−','-');
+  const i=st.pos,v=document.getElementById('ni').value.trim().replace('−','-');
   if(v==='')return;
-  st.pick[qi]=v;answer(qi,parseFloat(v)===Q[qi].a);
+  st.pick[i]=v;answer(i,parseFloat(v)===st.qs[i].a);
 });
 
 document.getElementById('cmds').innerHTML=CMDS.map(([a,b])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`).join('');
+document.getElementById('subline').textContent=`${BANK.length} שאלות בשלוש רמות: קל, בינוני וקשה. בכל סיבוב ${N} שאלות אחרות.`;
 const sheet=document.getElementById('sheet');
 document.getElementById('sheetBtn').onclick=()=>{sheet.hidden=false;sheet.scrollTop=0;};
 document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true;};
 
 let save=()=>{};
 const start=data=>{
-  st=data&&data.list?data:fresh();
-  st.msg=st.msg||{};
+  st=data&&data.qs&&data.lv?data:null;
+  if(st){st.msg=st.msg||{};}
   render();
 };
 const hot=window.claude&&window.claude.hot;
