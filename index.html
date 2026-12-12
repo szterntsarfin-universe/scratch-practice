@@ -49,6 +49,7 @@ code{direction:ltr;unicode-bidi:isolate;font-family:inherit;background:var(--cod
 .b.ev{background:var(--ev);color:#3a2700;border-radius:18px 18px 7px 7px;padding-top:12px}
 .b.ct{background:var(--ct);color:#3a2700}.b.mo{background:var(--mo)}.b.lo{background:var(--lo)}.b.se{background:var(--se)}.b.pe{background:var(--pe)}.b.va{background:var(--va)}.b.cb{background:var(--cb)}
 .b.gap{background:transparent;color:var(--soft);border:2px dashed var(--soft);box-shadow:none;min-width:200px}
+.b .lb{margin:0}.b .in,.b .rp,.b .dd{display:inline-block;border-radius:999px;padding:1px 10px;margin:2px 0;min-width:1.6em;text-align:center;line-height:1.35}.b .in{background:#fff;color:#575e75;border:1px solid rgba(0,0,0,.18)}.b .rp{color:#fff;border:1px solid rgba(0,0,0,.15)}.rp.va{background:var(--va)}.rp.se{background:var(--se)}.rp.cb{background:var(--cb)}.rp.op{background:#59c059}.b .dd{border-radius:6px;background:rgba(0,0,0,.2);color:#fff}.b .hx{display:inline-block;background:#59c059;color:#fff;padding:2px 18px;margin:2px 0;clip-path:polygon(0 50%,14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%)}.b .hx .hx{background:#46a446}.b.ct .lb,.b.ev .lb{color:inherit}
 .c{border-left:16px solid var(--ct);padding:3px 0 3px 8px;margin:-3px 0 3px}
 .c.cb{border-left-color:var(--cb);margin-bottom:14px}
 .foot{width:64px;height:12px;background:var(--ct);border-radius:0 0 7px 7px;margin:-3px 0 3px}
@@ -329,6 +330,34 @@ const cat=l=>{
 };
 const picBox=os=>{let x0=0,y0=0,x1=0,y1=0;os.forEach(o=>o[2].forEach(([a,b,c,d])=>{x0=Math.min(x0,a,c);x1=Math.max(x1,a,c);y0=Math.min(y0,b,d);y1=Math.max(y1,b,d);}));const p=Math.max(x1-x0,y1-y0)*0.08+4;return{x0:x0-p,y0:y0-p,w:x1-x0+2*p,h:y1-y0+2*p};};
 const picSvg=(g,b)=>`<svg class="pv" viewBox="${b.x0} ${-(b.y0+b.h)} ${b.w} ${b.h}" aria-hidden="true">${g.map(([a,c,d,e])=>`<line x1="${a}" y1="${-c}" x2="${d}" y2="${-e}"/>`).join('')}<circle cx="0" cy="0" r="${Math.max(b.w,b.h)*0.035}"/></svg>`;
+const NUMR=/^-?\d+(\.\d+)?$/,BLK=/^_+$/;
+const mParen=(s,i)=>{let d=0,q=false;for(let j=i;j<s.length;j++){const c=s[j];if(c==='"'){q=!q;continue;}if(q)continue;if(c==='(')d++;else if(c===')'){d--;if(!d)return j;}}return -1;};
+const isOp=(s,j)=>s[j-1]===' '&&s[j+1]===' ';
+const mAng=(s,i)=>{let d=0,p=0,q=false;for(let j=i;j<s.length;j++){const c=s[j];if(c==='"')q=!q;else if(q);else if(c==='(')p++;else if(c===')')p--;else if(!p&&c==='<'&&!isOp(s,j))d++;else if(!p&&c==='>'&&!isOp(s,j)){d--;if(!d)return j;}}return -1;};
+const toks=s=>{const o=[];let i=0;const n=s.length;while(i<n){const c=s[i];if(c===' '){i++;continue;}
+  if(c==='('){const j=mParen(s,i);if(j<0)return null;o.push(['rep',s.slice(i+1,j)]);i=j+1;continue;}
+  if(c==='<'&&s[i+1]!==' '){const j=mAng(s,i);if(j<0)return null;o.push(['bool',s.slice(i+1,j)]);i=j+1;continue;}
+  if(c==='"'){const j=s.indexOf('"',i+1);if(j<0)return null;o.push(['str',s.slice(i+1,j)]);i=j+1;continue;}
+  let j=i+1;while(j<n&&s[j]!==' '&&!'("'.includes(s[j]))j++;o.push(['w',s.slice(i,j)]);i=j;}return o;};
+const lit=t=>`<span class="in">${BLK.test(t)?'&nbsp;':esc(t)}</span>`;
+const rep=(s,c)=>{const t=toks(s);if(!t)return esc('('+s+')');
+  if(t.length===1&&t[0][0]==='w'){const w=t[0][1];if(NUMR.test(w)||BLK.test(w))return lit(w);return`<span class="rp ${w==='answer'?'se':PARS.includes(w)?'cb':'va'}">${esc(w)}</span>`;}
+  if(t.length===1&&t[0][0]==='rep')return rep(t[0][1],c);
+  return`<span class="rp op">${t.map(x=>el(x,'op')).join(' ')}</span>`;};
+const hex=s=>{const t=toks(s);if(!t)return esc('<'+s+'>');return`<span class="hx">${t.map((x,i)=>x[0]==='w'&&BLK.test(x[1])&&t[i-1]&&t[i-1][0]==='bool'&&t[i+1]&&t[i+1][0]==='bool'?`<span class="lb">${esc(x[1])}</span>`:el(x,'op')).join(' ')}</span>`;};
+const el=(x,c)=>{const[k,v]=x;if(k==='rep')return rep(v,c);if(k==='bool')return hex(v);if(k==='str')return lit(v);if(NUMR.test(v)||BLK.test(v))return lit(v);return`<span class="lb">${esc(v)}</span>`;};
+let PARS=[];
+const label=t=>{
+  let m;
+  if(/^_+$/.test(t))return esc(t);
+  if((m=t.match(/^when I receive (\S+)$/)))return`<span class="lb">when I receive</span> <span class="dd">${esc(m[1])} ▾</span>`;
+  if((m=t.match(/^broadcast (\S+)( and wait)?$/)))return`<span class="lb">broadcast</span> <span class="dd">${esc(m[1])} ▾</span>${m[2]?' <span class="lb">and wait</span>':''}`;
+  if((m=t.match(/^if (.*) then$/))){const c=toks(m[1]);return`<span class="lb">if</span> ${c&&c.length===1&&c[0][0]==='bool'?hex(c[0][1]):hex(m[1])} <span class="lb">then</span>`;}
+  if((m=t.match(/^repeat until (.*)$/))){const c=toks(m[1]);return`<span class="lb">repeat until</span> ${c&&c.length===1&&c[0][0]==='bool'?hex(c[0][1]):hex(m[1])}`;}
+  if((m=t.match(/^define (\w+)(?: \((\w+)\))?$/)))return`<span class="lb">define ${esc(m[1])}</span>${m[2]?` <span class="rp cb">${esc(m[2])}</span>`:''}`;
+  if((m=t.match(/^(set|change) (\w+) (to|by) (.*)$/))&&!['x','y'].includes(m[2]))return`<span class="lb">${m[1]}</span> <span class="dd">${esc(m[2])} ▾</span> <span class="lb">${m[3]}</span> ${(toks(m[4])||[['w',m[4]]]).map(x=>el(x,'va')).join(' ')}`;
+  const tk=toks(t);if(!tk)return esc(t);return tk.map(x=>el(x,'top')).join(' ');
+};
 const tree=lines=>{
   const root={k:[]},stack=[{lv:-1,n:root}];
   for(const raw of lines){
@@ -339,14 +368,14 @@ const tree=lines=>{
   return root.k;
 };
 const draw=nodes=>nodes.map((n,i)=>{
-  const c=cat(n.t),head=`<span class="b ${c}${/^broadcast/.test(n.t)?' stk':''}">${esc(n.t)}</span>`;
+  const c=cat(n.t),head=`<span class="b ${c}${/^broadcast/.test(n.t)?' stk':''}">${label(n.t)}</span>`;
   if(c==='cb'&&/^define /.test(n.t))return head+`<div class="c cb">${draw(n.k)}</div>`;
   if(c==='ev'&&n.k.length)return`<div class="hat">${head}${draw(n.k)}</div>`;
   if(c!=='ct')return head;
   const nextElse=nodes[i+1]&&nodes[i+1].t==='else';
   return head+`<div class="c">${draw(n.k)}</div>`+(nextElse?'':'<div class="foot"></div>');
 }).join('');
-const script=s=>{if(!s)return'';DEFS=s.filter(l=>/^define /.test(l)).map(l=>l.split(' ')[1]);return`<div class="area">${draw(tree(s))}</div>`;};
+const script=s=>{if(!s)return'';DEFS=s.filter(l=>/^define /.test(l)).map(l=>l.split(' ')[1]);PARS=s.map(l=>(l.match(/^define \w+ \((\w+)\)/)||[])[1]).filter(Boolean);return`<div class="area">${draw(tree(s))}</div>`;};
 
 const make=b=>{const q=b.g?Object.assign({},b.g(),{l:b.l,t:b.t}):Object.assign({},b);delete q.g;delete q.v;q.p=DSP(q.p);q.e=DSP(q.e);q.a=DSP(q.a);if(q.s)q.s=q.s.map(DSP);if(q.o)q.o=q.o.map(o=>[DSP(o[0]),...o.slice(1)]);return q;};
 const pickRound=lv=>{
