@@ -49,6 +49,7 @@ code{direction:ltr;unicode-bidi:isolate;font-family:inherit;background:var(--cod
 .b.ev{background:var(--ev);color:#3a2700;border-radius:18px 18px 7px 7px;padding-top:12px}
 .b.ct{background:var(--ct);color:#3a2700}.b.mo{background:var(--mo)}.b.lo{background:var(--lo)}.b.se{background:var(--se)}.b.pe{background:var(--pe)}.b.va{background:var(--va)}.b.cb{background:var(--cb)}
 .b.ib{display:inline-block;vertical-align:middle;width:auto;font-size:13px;line-height:1.3;padding:3px 9px;margin:1px 2px;border-radius:6px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);white-space:normal;unicode-bidi:isolate}.b.ib.ev{border-radius:12px 12px 6px 6px;padding-top:5px}.b.ib.pill{border-radius:999px}.b.op{background:#59c059}.b.ib.bare{background:none;box-shadow:none;padding:0}.b .hx:empty{min-width:30px;min-height:1.25em;vertical-align:middle}.b.ib .in,.b.ib .rp,.b.ib .dd{padding:0 7px;margin:0}td.cmd{text-align:left;white-space:normal}
+.b input.inblk{display:inline-block;width:3.6em;min-height:30px;font:inherit;font-size:16px;font-weight:600;color:#575e75;background:#fff;border:2px solid #fff;border-radius:999px;padding:0 6px;margin:2px 0;text-align:center;direction:ltr;vertical-align:middle;box-shadow:0 0 0 3px #ffd54a}.b input.inblk:focus{outline:none;box-shadow:0 0 0 3px #ff8f00}.b input.inblk:disabled{box-shadow:none;opacity:1}.num .hint{align-self:center}
 .b.gap{background:transparent;color:var(--soft);border:2px dashed var(--soft);box-shadow:none;min-width:200px}
 .b .lb{margin:0}.b .in,.b .rp,.b .dd{display:inline-block;border-radius:999px;padding:1px 10px;margin:2px 0;min-width:1.6em;text-align:center;line-height:1.35}.b .in{background:#fff;color:#575e75;border:1px solid rgba(0,0,0,.18)}.b .rp{color:#fff;border:1px solid rgba(0,0,0,.15)}.rp.va{background:var(--va)}.rp.se{background:var(--se)}.rp.cb{background:var(--cb)}.rp.op{background:#59c059}.b .dd{border-radius:6px;background:rgba(0,0,0,.2);color:#fff}.b .hx{display:inline-block;background:#59c059;color:#fff;padding:2px 18px;margin:2px 0;clip-path:polygon(0 50%,14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%)}.b .hx .hx{background:#46a446}.b.ct .lb,.b.ev .lb{color:inherit}
 .c{border-left:16px solid var(--ct);padding:3px 0 3px 8px;margin:-3px 0 3px}
@@ -340,7 +341,7 @@ const toks=s=>{const o=[];let i=0;const n=s.length;while(i<n){const c=s[i];if(c=
   if(c==='<'&&s[i+1]!==' '){const j=mAng(s,i);if(j<0)return null;o.push(['bool',s.slice(i+1,j)]);i=j+1;continue;}
   if(c==='"'){const j=s.indexOf('"',i+1);if(j<0)return null;o.push(['str',s.slice(i+1,j)]);i=j+1;continue;}
   let j=i+1;while(j<n&&s[j]!==' '&&!'("'.includes(s[j]))j++;o.push(['w',s.slice(i,j)]);i=j;}return o;};
-const lit=t=>`<span class="in">${BLK.test(t)?'&nbsp;':esc(t)}</span>`;
+const lit=t=>BLK.test(t)?'<span class="in blank">&nbsp;</span>':`<span class="in">${esc(t)}</span>`;
 const rep=(s,c)=>{const t=toks(s);if(!t)return esc('('+s+')');
   if(t.length===1&&t[0][0]==='w'){const w=t[0][1];if(NUMR.test(w)||BLK.test(w))return lit(w);return`<span class="rp ${w==='answer'?'se':PARS.includes(w)?'cb':'va'}">${esc(w)}</span>`;}
   if(t.length===1&&t[0][0]==='rep')return rep(t[0][1],c);
@@ -394,6 +395,7 @@ const ib=x0=>{
   return W(/^define\b/.test(x)?'cb':cat(x),label(x));
 };
 const CF=h=>String(h??'').replace(/<code>([^<]*)<\/code>/g,(m,s)=>{const x=UNE(s);return isBlk(x)?ib(x):m;});
+const BLANK='<span class="in blank">&nbsp;</span>';
 const optHtml=t=>isBlk(t)?ib(t):esc(t);
 const cmdCell=a=>a.split(/\s{2,}| \/ (?=[a-z])/).map(x=>isBlk(x)?ib(x):`<code>${esc(x)}</code>`).join(' ');
 
@@ -430,7 +432,7 @@ const render=()=>{
   if(st.done)return renderEnd();
   const i=st.pos,q=st.qs[i],r=st.res[i],n=st.qs.length;
   const bar=st.qs.map((_,j)=>`<i class="${st.res[j]===true?'ok':st.res[j]===false?'bad':j===st.pos?'now':''}"></i>`).join('');
-  let body='';
+  let body='',sHtml=q.k==='w'?'':script(q.s);
   if(q.k==='c'){
     const bx=q.pic?picBox(q.o):null;
     body='<div class="opts'+(q.pic?' pics':'')+'">'+st.order[i].map((j,pos)=>{
@@ -441,7 +443,9 @@ const render=()=>{
     }).join('')+'</div>';
   }else if(q.k==='n'){
     const v=st.pick[i]??'';
-    body=`<form class="num" id="nf"><input id="ni" inputmode="numeric" autocomplete="off" aria-label="תשובה" value="${esc(v)}" ${r!==undefined?'disabled':''}><button class="go" type="submit" ${r!==undefined?'disabled':''}>בדיקה</button></form>`;
+    const inp=`<input id="ni" form="nf" inputmode="numeric" autocomplete="off" aria-label="תשובה" value="${esc(v)}" ${r!==undefined?'disabled':''}`;
+    if(sHtml.includes(BLANK)){sHtml=sHtml.replace(BLANK,inp+' class="inblk">');body=`<form class="num" id="nf">${r===undefined?'<span class="small hint">הקלידו את המספר בתוך העיגול הלבן שבבלוק.</span>':''}<button class="go" type="submit" ${r!==undefined?'disabled':''}>בדיקה</button></form>`;}
+    else body=`<form class="num" id="nf">${inp}><button class="go" type="submit" ${r!==undefined?'disabled':''}>בדיקה</button></form>`;
   }else{
     body=r===undefined&&!st.pick[i]?'<button class="go" type="button" id="reveal">הראו תשובה</button>':'';
   }
@@ -459,7 +463,7 @@ const render=()=>{
   const stars=st.qs.filter((_,j)=>st.res[j]===true).length;
   app.innerHTML=(`<div class="bar" aria-hidden="true">${bar}</div>
   <div class="meta"><span>שאלה ${i+1} מתוך ${n}</span><span class="r"><span class="stars${justNow&&r?' pop':''}" aria-label="${stars} כוכבים">${STAR}${stars}</span><span class="chip lvc lv${st.lv}">${LV[st.lv]}</span><span class="chip">${T[q.t]}</span></span></div>
-  <h2>${CF(q.p)}</h2>${q.k==='w'?'':script(q.s)}${body}${fb}
+  <h2>${CF(q.p)}</h2>${sHtml}${body}${fb}
   <div class="nav"><button class="go alt" type="button" id="prev" ${i?'':'disabled'}>הקודמת</button><button class="go" type="button" id="next" ${r!==undefined?'':'disabled'}>${i===n-1?'לסיכום':'הבאה'}</button></div>
   <div class="links"><button type="button" class="link" id="newround">סיבוב חדש</button><button type="button" class="link" id="home">החלפת רמה</button></div>`).replace(/⚑/g,FLAG);
   justNow=false;
