@@ -48,6 +48,7 @@ code{direction:ltr;unicode-bidi:isolate;font-family:inherit;background:var(--cod
 .b{display:block;width:max-content;max-width:100%;color:#fff;font-weight:500;font-size:15px;line-height:1.25;padding:9px 13px;border-radius:7px;margin:0 0 3px;white-space:pre-wrap;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .b.ev{background:var(--ev);color:#3a2700;border-radius:18px 18px 7px 7px;padding-top:12px}
 .b.ct{background:var(--ct);color:#3a2700}.b.mo{background:var(--mo)}.b.lo{background:var(--lo)}.b.se{background:var(--se)}.b.pe{background:var(--pe)}.b.va{background:var(--va)}.b.cb{background:var(--cb)}
+.b.ib{display:inline-block;vertical-align:middle;width:auto;font-size:13px;line-height:1.3;padding:3px 9px;margin:1px 2px;border-radius:6px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);white-space:normal;unicode-bidi:isolate}.b.ib.ev{border-radius:12px 12px 6px 6px;padding-top:5px}.b.ib.pill{border-radius:999px}.b.op{background:#59c059}.b.ib.bare{background:none;box-shadow:none;padding:0}.b .hx:empty{min-width:30px;min-height:1.25em;vertical-align:middle}.b.ib .in,.b.ib .rp,.b.ib .dd{padding:0 7px;margin:0}td.cmd{text-align:left;white-space:normal}
 .b.gap{background:transparent;color:var(--soft);border:2px dashed var(--soft);box-shadow:none;min-width:200px}
 .b .lb{margin:0}.b .in,.b .rp,.b .dd{display:inline-block;border-radius:999px;padding:1px 10px;margin:2px 0;min-width:1.6em;text-align:center;line-height:1.35}.b .in{background:#fff;color:#575e75;border:1px solid rgba(0,0,0,.18)}.b .rp{color:#fff;border:1px solid rgba(0,0,0,.15)}.rp.va{background:var(--va)}.rp.se{background:var(--se)}.rp.cb{background:var(--cb)}.rp.op{background:#59c059}.b .dd{border-radius:6px;background:rgba(0,0,0,.2);color:#fff}.b .hx{display:inline-block;background:#59c059;color:#fff;padding:2px 18px;margin:2px 0;clip-path:polygon(0 50%,14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%)}.b .hx .hx{background:#46a446}.b.ct .lb,.b.ev .lb{color:inherit}
 .c{border-left:16px solid var(--ct);padding:3px 0 3px 8px;margin:-3px 0 3px}
@@ -376,6 +377,25 @@ const draw=nodes=>nodes.map((n,i)=>{
   return head+`<div class="c">${draw(n.k)}</div>`+(nextElse?'':'<div class="foot"></div>');
 }).join('');
 const script=s=>{if(!s)return'';DEFS=s.filter(l=>/^define /.test(l)).map(l=>l.split(' ')[1]);PARS=s.map(l=>(l.match(/^define \w+ \((\w+)\)/)||[])[1]).filter(Boolean);return`<div class="area">${draw(tree(s))}</div>`;};
+const UNE=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+const IKW=/^(when|go to|glide|move|turn|point|set|change|say|think|ask|if|repeat|forever|pen|erase|broadcast|stop|wait|show|hide|define|switch|next|clear|answer|x position|y position)\b/;
+const OPW=/^(join|letter|length of|pick random|floor of|mod)\b|^\S+ mod\b|^\(.*\) [-+*\/] \(/;
+const NRM=x=>x.trim().replace(/< >/g,'<>').replace(/\[ \]/g,'"_"').replace(/\( \)/g,'(_)').replace(/\[(\w+)\]/g,'$1');
+const isBlk=x0=>{const x=NRM(x0);return !/[֐-׿]/.test(x)&&(IKW.test(x)||(OPW.test(x)&&!/ = /.test(x))||/^<.*>$/.test(x)||/^\(\w+\)$/.test(x)||/^(and|or)$/.test(x));};
+const ib=x0=>{
+  let x=NRM(x0).replace(/\b([xy]):(?=\s+[a-z]|$)/g,'$1: "_"').replace(/ (to|by)$/,' $1 "_"');
+  const W=(c,h)=>`<span class="b ib ${c}" dir="ltr">${h}</span>`;
+  if(/^(answer|x position|y position)$/.test(x))return W((x==='answer'?'se':'mo')+' pill',esc(x));
+  if(/^(and|or)$/.test(x))return W('bare',hex(`<> ${x} <>`));
+  if(/^answer [=<>] /.test(x))x='<'+x.replace(/^answer/,'(answer)')+'>';
+  if(/^<.*>$/.test(x)){const t=toks(x);if(t)return W('bare',t.length===1&&t[0][0]==='bool'?hex(t[0][1]):hex(x));}
+  if(/^\(\w+\)$/.test(x)){const v=x.slice(1,-1);return W('bare',`<span class="rp ${['size','h'].includes(v)?'cb':'va'}">${esc(v)}</span>`);}
+  if(OPW.test(x))return W('op pill',label(x));
+  return W(/^define\b/.test(x)?'cb':cat(x),label(x));
+};
+const CF=h=>String(h??'').replace(/<code>([^<]*)<\/code>/g,(m,s)=>{const x=UNE(s);return isBlk(x)?ib(x):m;});
+const optHtml=t=>isBlk(t)?ib(t):esc(t);
+const cmdCell=a=>a.split(/\s{2,}| \/ (?=[a-z])/).map(x=>isBlk(x)?ib(x):`<code>${esc(x)}</code>`).join(' ');
 
 const make=b=>{const q=b.g?Object.assign({},b.g(),{l:b.l,t:b.t}):Object.assign({},b);delete q.g;delete q.v;q.p=DSP(q.p);q.e=DSP(q.e);q.a=DSP(q.a);if(q.s)q.s=q.s.map(DSP);if(q.o)q.o=q.o.map(o=>[DSP(o[0]),...o.slice(1)]);return q;};
 const pickRound=lv=>{
@@ -417,7 +437,7 @@ const render=()=>{
       const [txt,ltr]=q.o[j];
       let cls='opt'+(ltr?' ltr':'')+(q.pic?' pic':'');
       if(r!==undefined){if(j===0)cls+=' ok';else if(st.pick[i]===j)cls+=' bad';}
-      return `<button type="button" class="${cls}" data-j="${j}" ${r!==undefined?'disabled':''}${q.pic?` aria-label="ציור ${pos+1}"`:''}>${q.pic?picSvg(q.o[j][2],bx):esc(txt)}</button>`;
+      return `<button type="button" class="${cls}" data-j="${j}" ${r!==undefined?'disabled':''}${q.pic?` aria-label="ציור ${pos+1}"`:''}>${q.pic?picSvg(q.o[j][2],bx):optHtml(txt)}</button>`;
     }).join('')+'</div>';
   }else if(q.k==='n'){
     const v=st.pick[i]??'';
@@ -428,18 +448,18 @@ const render=()=>{
   let fb='';
   const gain=`<span class="gain${justNow?' pop':''}">${STAR}+1</span>`;
   if(q.k==='w'&&(st.pick[i]||r!==undefined)){
-    fb=`<p class="small">תשובה אפשרית (יש גם דרכים נכונות אחרות):</p>${script(q.s)}<div class="fb ok" style="background:var(--code)">${q.e}</div>`;
+    fb=`<p class="small">תשובה אפשרית (יש גם דרכים נכונות אחרות):</p>${script(q.s)}<div class="fb ok" style="background:var(--code)">${CF(q.e)}</div>`;
     if(r===undefined)fb+='<div class="row" style="justify-content:flex-start"><button class="go" type="button" data-self="1">צדקתי</button><button class="go alt" type="button" data-self="0">עוד לא</button></div>';
     else fb+=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(st.msg[i]||'')}${r?gain:''}</b></div>`;
   }else if(r!==undefined){
     let lead=st.msg[i]||(r?'נכון!':'לא בדיוק.');
     if(!r&&q.k==='n')lead+=` התשובה היא ${q.a}.`;
-    fb=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(lead)}${r?gain:''}</b>${q.e}</div>`;
+    fb=`<div class="fb ${r?'ok':'bad'}" role="status"><b>${esc(lead)}${r?gain:''}</b>${CF(q.e)}</div>`;
   }
   const stars=st.qs.filter((_,j)=>st.res[j]===true).length;
   app.innerHTML=(`<div class="bar" aria-hidden="true">${bar}</div>
   <div class="meta"><span>שאלה ${i+1} מתוך ${n}</span><span class="r"><span class="stars${justNow&&r?' pop':''}" aria-label="${stars} כוכבים">${STAR}${stars}</span><span class="chip lvc lv${st.lv}">${LV[st.lv]}</span><span class="chip">${T[q.t]}</span></span></div>
-  <h2>${q.p}</h2>${q.k==='w'?'':script(q.s)}${body}${fb}
+  <h2>${CF(q.p)}</h2>${q.k==='w'?'':script(q.s)}${body}${fb}
   <div class="nav"><button class="go alt" type="button" id="prev" ${i?'':'disabled'}>הקודמת</button><button class="go" type="button" id="next" ${r!==undefined?'':'disabled'}>${i===n-1?'לסיכום':'הבאה'}</button></div>
   <div class="links"><button type="button" class="link" id="newround">סיבוב חדש</button><button type="button" class="link" id="home">החלפת רמה</button></div>`).replace(/⚑/g,FLAG);
   justNow=false;
@@ -486,7 +506,8 @@ app.addEventListener('submit',e=>{
   st.pick[i]=v;answer(i,parseFloat(v)===st.qs[i].a);
 });
 
-document.getElementById('cmds').innerHTML=CMDS.map(([a,b])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`).join('');
+document.getElementById('cmds').innerHTML=CMDS.map(([a,b])=>`<tr><td dir="ltr" class="cmd">${cmdCell(a)}</td><td>${esc(b)}</td></tr>`).join('');
+document.querySelectorAll('.tip').forEach(u=>{u.innerHTML=CF(u.innerHTML);});
 document.getElementById('subline').textContent=`${BANK.length} שאלות בשלוש רמות: קל, בינוני וקשה. בכל סיבוב ${N} שאלות אחרות.`;
 const sheet=document.getElementById('sheet');
 document.getElementById('sheetBtn').onclick=()=>{sheet.hidden=false;sheet.scrollTop=0;};
